@@ -1,0 +1,1624 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI的習醫時代-脈象 — 中醫二十八脈互動學習</title>
+  <meta name="apple-mobile-web-app-title" content="AI習醫·脈象" />
+  <meta name="application-name" content="AI的習醫時代-脈象" />
+  <meta name="theme-color" content="#4A2F1B" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./tailwind-local.css" />
+  <style>
+    * { box-sizing: border-box; }
+    /* 木系：淺橡木紙底 + 細木紋 */
+    html { background-color: #F1E7D3; }
+    body {
+      background-color: #F1E7D3;
+      color: #3A2A1C;
+      font-family: "Inter", "Noto Sans TC", "Noto Sans SC", "Noto Sans JP", "PingFang TC", "PingFang SC", "Hiragino Sans", "Yu Gothic", "Microsoft JhengHei", "Microsoft YaHei", system-ui, sans-serif;
+      margin: 0;
+      -webkit-font-smoothing: antialiased;
+      background-image:
+        repeating-linear-gradient(90deg, rgba(122,78,43,0.035) 0 1px, transparent 1px 9px),
+        repeating-linear-gradient(90deg, rgba(255,249,236,0.35) 0 2px, transparent 2px 23px),
+        linear-gradient(180deg, #F4EBD8 0%, #EEDFC2 100%);
+      background-attachment: fixed;
+    }
+    .wood-header {
+      background-color: #4A2F1B;
+      background-image:
+        repeating-linear-gradient(92deg, rgba(255,235,200,0.045) 0 2px, rgba(0,0,0,0.05) 2px 5px, transparent 5px 11px),
+        radial-gradient(ellipse 60% 140% at 18% 50%, rgba(160,110,60,0.28), transparent 70%),
+        linear-gradient(180deg, #5C3A22 0%, #46291A 100%);
+      border-bottom: 2px solid #2E1B0F;
+      box-shadow: 0 2px 10px rgba(46,27,15,0.35);
+    }
+    .wood-header .nav-tab { color: #E6D3B0; }
+    .wood-header .nav-tab:hover { color: #FFF3DC; }
+    .wood-header .nav-tab.active-nav { color: #FFE9BF; border-bottom-color: #D9A441; }
+    .lang-select {
+      background-color: rgba(255,244,222,0.12); color: #FBEBCB; border: 1px solid rgba(240,214,170,0.45);
+      border-radius: 999px; padding: 4px 8px; font-size: 12px; cursor: pointer;
+    }
+    .lang-select option { color: #3A2A1C; background: #FBF5E8; }
+    .lang-select:focus { outline: 2px solid #D9A441; outline-offset: 1px; }
+    .font-tcm {
+      font-family: "Noto Serif TC", "Noto Serif SC", "Noto Serif JP", "Songti TC", "Songti SC", "Hiragino Mincho ProN", "Yu Mincho", "PMingLiU", Georgia, serif;
+    }
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #C7AC80; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #A98C60; }
+
+    /* Pulse ring animation */
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.75; }
+      70% { transform: scale(1.65); opacity: 0; }
+      100% { transform: scale(1.65); opacity: 0; }
+    }
+    .pulse-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseRing 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+    .active-nav {
+      color: #3A2A1C;
+      border-bottom: 2px solid #7A4E2B;
+      font-weight: 600;
+    }
+    .pulse-card-active {
+      background-color: #7A4E2B !important;
+      color: #FFF9EC !important;
+      border-color: #7A4E2B !important;
+      box-shadow: 0 2px 8px rgba(122, 78, 43, 0.28);
+    }
+    .pulse-card-active svg path { stroke: #FFF9EC !important; }
+    .tab-pill-active {
+      background-color: #7A4E2B;
+      color: #FFF9EC;
+    }
+    .depth-btn-active {
+      background-color: #7A4E2B;
+      color: #FFF9EC;
+      border-color: #7A4E2B;
+    }
+    .finger-base {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .finger-bounce {
+      will-change: transform;
+    }
+    @keyframes flowDash {
+      from { stroke-dashoffset: 0; }
+      to { stroke-dashoffset: -28; }
+    }
+    .artery-flow-stream {
+      animation: flowDash 1.4s linear infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation Header -->
+  <header class="wood-header sticky top-0 z-30">
+    <div class="max-w-[1440px] mx-auto px-4 h-14 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5 min-w-0 cursor-pointer" id="brandHomeBtn">
+        <svg class="shrink-0" width="34" height="34" viewBox="0 0 64 64" aria-hidden="true">
+          <rect x="2" y="2" width="60" height="60" rx="14" fill="#7A4E2B" stroke="#E9C98F" stroke-width="2"/>
+          <g fill="none" stroke="#C9985A" stroke-width="1.4" opacity="0.75"><ellipse cx="32" cy="34" rx="25" ry="21"/><ellipse cx="32" cy="34" rx="18" ry="14.5"/><ellipse cx="32" cy="34" rx="10.5" ry="8"/></g>
+          <path d="M6 34h12l4-10 6 22 6-26 4 14h18" fill="none" stroke="#FFF1D2" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M44 12c6 0 10 4 10 10-6 0-10-4-10-10z" fill="#8FAE5A"/>
+        </svg>
+        <div class="leading-tight min-w-0">
+          <div class="font-tcm font-bold text-[13px] sm:text-base tracking-wide text-[#FFF1D2]" data-i18n="AI的習醫時代-脈象">AI的習醫時代-脈象</div>
+          <div class="hidden sm:block text-[10px] tracking-[0.12em] text-[#E0C79A]" data-i18n="中醫二十八脈互動學習">中醫二十八脈互動學習</div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="hidden md:flex items-center gap-6 h-full text-sm">
+        <button data-tab="dual" class="nav-tab h-full px-1 flex items-center transition active-nav"><span data-i18n="雙腕脈動">雙腕脈動</span></button>
+        <button data-tab="compare" class="nav-tab h-full px-1 flex items-center transition hover:text-ink"><span data-i18n="脈象比較">脈象比較</span></button>
+        <button data-tab="cun" class="nav-tab h-full px-1 flex items-center transition hover:text-ink"><span data-i18n="寸關尺">寸關尺</span></button>
+        <button data-tab="organs" class="nav-tab h-full px-1 flex items-center transition hover:text-ink"><span data-i18n="脈象與臟腑">脈象與臟腑</span></button>
+        <button data-tab="quiz" class="nav-tab h-full px-1 flex items-center transition hover:text-ink"><span data-i18n="辨脈練習">辨脈練習</span></button>
+      </nav>
+
+      <!-- Mobile nav trigger + Favorites -->
+      <div class="flex items-center gap-2 shrink-0">
+        <select id="langSelect" class="lang-select" aria-label="Language" data-i18n-aria="語言">
+          <option value="zh-Hant">繁體中文</option>
+          <option value="zh-Hans">简体中文</option>
+          <option value="en">English</option>
+          <option value="ja">日本語</option>
+        </select>
+        <button id="openFavBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-borderWarm bg-white hover:bg-sageSoft hover:border-sage/30 text-xs font-medium text-ink transition">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+          </svg>
+          <span class="hidden sm:inline"><span data-i18n="我的收藏">我的收藏</span></span>
+          <span id="favCount" class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-sage text-white text-[10px] font-semibold">0</span>
+        </button>
+        <button id="mobileMenuBtn" class="md:hidden p-2 rounded-lg border border-borderWarm bg-white text-ink">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Nav Drawer -->
+    <div id="mobileNav" class="hidden md:hidden border-t border-borderWarm bg-[#F7EEDD] px-4 py-2 flex flex-wrap gap-2">
+      <button data-tab="dual" class="mobile-nav-tab px-3 py-1.5 rounded-full text-xs font-medium tab-pill-active"><span data-i18n="雙腕脈動">雙腕脈動</span></button>
+      <button data-tab="compare" class="mobile-nav-tab px-3 py-1.5 rounded-full text-xs font-medium bg-white border border-borderWarm text-inkSoft"><span data-i18n="脈象比較">脈象比較</span></button>
+      <button data-tab="cun" class="mobile-nav-tab px-3 py-1.5 rounded-full text-xs font-medium bg-white border border-borderWarm text-inkSoft"><span data-i18n="寸關尺">寸關尺</span></button>
+      <button data-tab="organs" class="mobile-nav-tab px-3 py-1.5 rounded-full text-xs font-medium bg-white border border-borderWarm text-inkSoft"><span data-i18n="脈象與臟腑">脈象與臟腑</span></button>
+      <button data-tab="quiz" class="mobile-nav-tab px-3 py-1.5 rounded-full text-xs font-medium bg-white border border-borderWarm text-inkSoft"><span data-i18n="辨脈練習">辨脈練習</span></button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-4 py-4">
+
+    <!-- VIEW 1: DUAL WRIST PULSE ATLAS (Primary View from Video) -->
+    <section id="view-dual" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+      <!-- Left Sidebar: 28 Pulses -->
+      <aside class="lg:col-span-3 bg-card rounded-2xl border border-borderWarm p-3.5 shadow-sm lg:sticky lg:top-[72px] flex flex-col max-h-[calc(100vh-92px)]">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <h2 class="font-tcm font-bold text-lg text-ink"><span data-i18n="二十八脈">二十八脈</span></h2>
+          <select id="categoryFilter" class="text-xs border border-borderWarm rounded-lg px-2 py-1 bg-[#F7EEDD] text-inkSoft focus:outline-none focus:border-sage">
+            <option value="all" data-i18n="全部分類">全部分類</option>
+            <option value="浮類" data-i18n="浮脈類">浮脈類</option>
+            <option value="沉類" data-i18n="沉脈類">沉脈類</option>
+            <option value="遲類" data-i18n="遲脈類">遲脈類</option>
+            <option value="數類" data-i18n="數脈類">數脈類</option>
+            <option value="虛類" data-i18n="虛脈類">虛脈類</option>
+            <option value="實類" data-i18n="實脈類">實脈類</option>
+          </select>
+        </div>
+
+        <div class="relative mb-3">
+          <svg class="absolute left-2.5 top-1/2 -translate-y-1/2 text-inkSoft" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input id="pulseSearch" type="text" placeholder="搜尋脈象、指感或主病" data-i18n-ph="搜尋脈象、指感或主病" class="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-borderWarm bg-[#F7EEDD] focus:bg-white focus:outline-none focus:border-sage" />
+        </div>
+
+        <div id="pulseGrid" class="grid grid-cols-2 gap-1.5 overflow-y-auto pr-1 flex-1">
+          <!-- Populated by JS -->
+        </div>
+      </aside>
+
+      <!-- Center Stage: Dual Hands + Live Waveform -->
+      <div class="lg:col-span-5 xl:col-span-6 flex flex-col gap-3">
+        <div class="bg-card rounded-2xl border border-borderWarm p-3 sm:p-4 shadow-sm flex flex-col">
+          <!-- Toolbar -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-borderWarm/70">
+            <div class="inline-flex bg-[#EEE0C6] p-0.5 rounded-lg text-xs font-medium">
+              <button data-handview="both" class="hand-view-btn px-3 py-1 rounded-md transition tab-pill-active"><span data-i18n="雙手">雙手</span></button>
+              <button data-handview="right" class="hand-view-btn px-3 py-1 rounded-md transition text-inkSoft hover:text-ink"><span data-i18n="右腕">右腕</span></button>
+              <button data-handview="left" class="hand-view-btn px-3 py-1 rounded-md transition text-inkSoft hover:text-ink"><span data-i18n="左腕">左腕</span></button>
+            </div>
+            <div class="flex items-center gap-1.5 text-xs text-inkSoft">
+              <button id="zoomOutBtn" class="w-7 h-7 rounded-md border border-borderWarm hover:bg-[#F1E7D3] flex items-center justify-center font-bold">−</button>
+              <span id="zoomLabel" class="min-w-[42px] text-center font-medium text-ink">100%</span>
+              <button id="zoomInBtn" class="w-7 h-7 rounded-md border border-borderWarm hover:bg-[#F1E7D3] flex items-center justify-center font-bold">+</button>
+            </div>
+          </div>
+
+          <!-- Interactive Hands SVG Stage -->
+          <div class="relative overflow-hidden py-3 flex items-center justify-center min-h-[340px] sm:min-h-[390px] bg-gradient-to-b from-[#FBF5E8] to-[#F3E9D5] rounded-xl my-2">
+            <div id="handsZoomWrapper" class="transition-transform duration-300 ease-out w-full flex items-center justify-center gap-4 sm:gap-8">
+              <!-- RIGHT WRIST (Viewer's left, standard TCM chart layout like video) -->
+              <div id="wrist-right-container" class="flex flex-col items-center">
+                <div class="text-xs font-semibold text-inkSoft mb-1 tracking-wider"><span data-i18n="右手">右手</span> <span class="text-sage">R</span></div>
+                <svg viewBox="0 0 210 340" class="w-44 sm:w-52 h-auto select-none">
+                  <defs>
+                    <linearGradient id="skinR" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#E7BEA0"/>
+                      <stop offset="45%" stop-color="#F2D1B8"/>
+                      <stop offset="100%" stop-color="#DDA987"/>
+                    </linearGradient>
+                    <linearGradient id="sleeveR" x1="0%" y1="0%" x2="0%" y2="100%">
+                      <stop offset="0%" stop-color="#D9C6A3"/>
+                      <stop offset="100%" stop-color="#C2A57A"/>
+                    </linearGradient>
+                  </defs>
+                  <!-- Forearm & Hand silhouette (Palmar view, right hand: thumb on right side / radial side; thumb drawn short, thick and angled outward from the lower palm) -->
+                  <path d="M74 335 L78 215 C75 200 66 190 60 165 C55 145 50 112 52 98 C54 88 64 87 68 97 L75 130
+                           C75 100 76 52 79 42 C82 32 94 32 96 44 L97 115
+                           C99 78 102 28 107 18 C112 8 124 10 124 22 L123 114
+                           C127 78 131 38 137 30 C142 22 153 26 151 39 L146 122
+                           C150 132 158 128 166 118 C174 106 184 98 192 102 C200 107 197 120 190 130
+                           C182 144 172 160 164 178 C156 198 142 214 134 235 L138 335 Z"
+                        fill="url(#skinR)" stroke="#C99978" stroke-width="1.4" stroke-linejoin="round"/>
+                  <!-- Subtle palm creases -->
+                  <path d="M76 146 Q105 152 136 142" fill="none" stroke="#C5916F" stroke-width="1" opacity="0.55"/>
+                  <path d="M78 168 Q108 162 140 172" fill="none" stroke="#C5916F" stroke-width="1" opacity="0.5"/>
+                  <path d="M142 134 Q114 150 120 180 Q122 194 126 206" fill="none" stroke="#C5916F" stroke-width="1" opacity="0.45"/>
+                  <!-- Wrist crease -->
+                  <path d="M79 208 Q106 212 134 208" fill="none" stroke="#B98362" stroke-width="1.1" opacity="0.5"/>
+                  <path d="M80 215 Q106 218 133 215" fill="none" stroke="#B98362" stroke-width="0.9" opacity="0.35"/>
+                  <!-- Radial artery (on thumb side = right side of right palm facing viewer) -->
+                  <path d="M124 328 C124 290 126 262 128 238 C129 222 132 206 138 190" fill="none" stroke="#C04A3A" stroke-width="6.5" opacity="0.16" stroke-linecap="round"/>
+                  <path id="arteryPathR" d="M124 328 C124 290 126 262 128 238 C129 222 132 206 138 190" fill="none" stroke="#B84A3A" stroke-width="3.2" opacity="0.62" stroke-linecap="round"/>
+                  <path id="arteryStreamR" class="artery-flow-stream" d="M124 328 C124 290 126 262 128 238 C129 222 132 206 138 190" fill="none" stroke="#F8D2C8" stroke-width="1.4" stroke-dasharray="6 8" opacity="0.9" stroke-linecap="round"/>
+                  <g id="bloodBolusesR">
+                    <circle r="4.5" fill="#E35D4B" opacity="0.0"/>
+                    <circle r="3.6" fill="#FF8C7A" opacity="0.0"/>
+                    <circle r="3.6" fill="#FF8C7A" opacity="0.0"/>
+                    <circle r="3.6" fill="#FF8C7A" opacity="0.0"/>
+                  </g>
+                  <!-- Wrist guide band -->
+                  <rect x="73" y="218" width="66" height="58" rx="6" fill="none" stroke="#7A4E2B" stroke-width="0.9" stroke-dasharray="3 3" opacity="0.35"/>
+
+                  <!-- Digit labels (right hand, palmar view): thumb = radial side (right), little finger = ulnar side (left) -->
+                  <text x="190" y="92" text-anchor="middle" font-size="10" font-weight="600" fill="#7A5A3E" class="digit-label" data-i18n="拇指">拇指</text>
+                  <text x="56" y="84" text-anchor="middle" font-size="10" font-weight="600" fill="#7A5A3E" class="digit-label" data-i18n="小指">小指</text>
+                  <!-- Pulse Points (Right Wrist) -->
+                  <g class="pulse-point cursor-pointer" data-pos="right-cun" transform="translate(129, 224)">
+                    <circle class="active-ring hidden pulse-ring" r="10" fill="rgba(192,74,58,0.28)"/>
+                    <circle class="point-dot" r="5.5" fill="#4F6B34" stroke="#FFF9EC" stroke-width="1.8"/>
+                    <line x1="8" y1="0" x2="26" y2="0" stroke="#8F7656" stroke-width="1"/>
+                    <rect x="28" y="-11" width="24" height="22" rx="5" class="point-badge" fill="#FFF9EC" stroke="#C7AC80" stroke-width="1"/>
+                    <text x="40" y="4" text-anchor="middle" font-size="11" font-weight="600" class="point-label" fill="#3A2A1C" data-i18n="寸">寸</text>
+                  </g>
+
+                  <g class="pulse-point cursor-pointer" data-pos="right-guan" transform="translate(127, 248)">
+                    <circle class="active-ring hidden pulse-ring" r="10" fill="rgba(192,74,58,0.28)"/>
+                    <circle class="point-dot" r="5.5" fill="#4F6B34" stroke="#FFF9EC" stroke-width="1.8"/>
+                    <line x1="8" y1="0" x2="26" y2="0" stroke="#8F7656" stroke-width="1"/>
+                    <rect x="28" y="-11" width="24" height="22" rx="5" class="point-badge" fill="#FFF9EC" stroke="#C7AC80" stroke-width="1"/>
+                    <text x="40" y="4" text-anchor="middle" font-size="11" font-weight="600" class="point-label" fill="#3A2A1C" data-i18n="關">關</text>
+                  </g>
+
+                  <g class="pulse-point cursor-pointer" data-pos="right-chi" transform="translate(126, 272)">
+                    <circle class="active-ring hidden pulse-ring" r="10" fill="rgba(192,74,58,0.28)"/>
+                    <circle class="point-dot" r="5.5" fill="#C04A3A" stroke="#FFF9EC" stroke-width="1.8"/>
+                    <line x1="8" y1="0" x2="26" y2="0" stroke="#C04A3A" stroke-width="1.2"/>
+                    <rect x="28" y="-11" width="24" height="22" rx="5" class="point-badge" fill="#C04A3A" stroke="#C04A3A" stroke-width="1"/>
+                    <text x="40" y="4" text-anchor="middle" font-size="11" font-weight="700" class="point-label" fill="#FFF9EC" data-i18n="尺">尺</text>
+                  </g>
+                </svg>
+              </div>
+
+              <!-- LEFT WRIST (Viewer's right) -->
+              <div id="wrist-left-container" class="flex flex-col items-center">
+                <div class="text-xs font-semibold text-inkSoft mb-1 tracking-wider"><span data-i18n="左手">左手</span> <span class="text-sage">L</span></div>
+                <svg viewBox="0 0 210 340" class="w-44 sm:w-52 h-auto select-none">
+                  <defs>
+                    <linearGradient id="skinL" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#DDA987"/>
+                      <stop offset="55%" stop-color="#F2D1B8"/>
+                      <stop offset="100%" stop-color="#E7BEA0"/>
+                    </linearGradient>
+                  </defs>
+                  <!-- Mirror silhouette for Left Hand -->
+                  <g transform="translate(210,0) scale(-1,1)">
+                    <path d="M74 335 L78 215 C75 200 66 190 60 165 C55 145 50 112 52 98 C54 88 64 87 68 97 L75 130
+                             C75 100 76 52 79 42 C82 32 94 32 96 44 L97 115
+                             C99 78 102 28 107 18 C112 8 124 10 124 22 L123 114
+                             C127 78 131 38 137 30 C142 22 153 26 151 39 L146 122
+                             C150 132 158 128 166 118 C174 106 184 98 192 102 C200 107 197 120 190 130
+                             C182 144 172 160 164 178 C156 198 142 214 134 235 L138 335 Z"
+                          fill="url(#skinL)" stroke="#C99978" stroke-width="1.4" stroke-linejoin="round"/>
+                    <path d="M76 146 Q105 152 136 142" fill="none" stroke="#C5916F" stroke-width="1" opacity="0.55"/>
+                    <path d="M78 168 Q108 162 140 172" fill="none" stroke="#C5916F" stroke-width="1" opacity="0.5"/>
+                    <path d="M142 134 Q114 150 120 180 Q122 194 126 206" fill="none" stroke="#C5916F" stroke-width="1" opacity="0.45"/>
+                    <path d="M79 208 Q106 212 134 208" fill="none" stroke="#B98362" stroke-width="1.1" opacity="0.5"/>
+                    <path d="M80 215 Q106 218 133 215" fill="none" stroke="#B98362" stroke-width="0.9" opacity="0.35"/>
+                    <path d="M124 328 C124 290 126 262 128 238 C129 222 132 206 138 190" fill="none" stroke="#C04A3A" stroke-width="6.5" opacity="0.16" stroke-linecap="round"/>
+                    <path id="arteryPathL" d="M124 328 C124 290 126 262 128 238 C129 222 132 206 138 190" fill="none" stroke="#B84A3A" stroke-width="3.2" opacity="0.62" stroke-linecap="round"/>
+                    <path id="arteryStreamL" class="artery-flow-stream" d="M124 328 C124 290 126 262 128 238 C129 222 132 206 138 190" fill="none" stroke="#F8D2C8" stroke-width="1.4" stroke-dasharray="6 8" opacity="0.9" stroke-linecap="round"/>
+                    <g id="bloodBolusesL">
+                      <circle r="4.5" fill="#E35D4B" opacity="0.0"/>
+                      <circle r="3.6" fill="#FF8C7A" opacity="0.0"/>
+                      <circle r="3.6" fill="#FF8C7A" opacity="0.0"/>
+                      <circle r="3.6" fill="#FF8C7A" opacity="0.0"/>
+                    </g>
+                    <rect x="73" y="218" width="66" height="58" rx="6" fill="none" stroke="#7A4E2B" stroke-width="0.9" stroke-dasharray="3 3" opacity="0.35"/>
+                  </g>
+
+                  <!-- Digit labels (left hand, palmar view): thumb = radial side (left), little finger = ulnar side (right) -->
+                  <text x="20" y="92" text-anchor="middle" font-size="10" font-weight="600" fill="#7A5A3E" class="digit-label" data-i18n="拇指">拇指</text>
+                  <text x="154" y="84" text-anchor="middle" font-size="10" font-weight="600" fill="#7A5A3E" class="digit-label" data-i18n="小指">小指</text>
+                  <!-- Pulse Points (Left Wrist) -->
+                  <g class="pulse-point cursor-pointer" data-pos="left-cun" transform="translate(81, 224)">
+                    <circle class="active-ring hidden pulse-ring" r="10" fill="rgba(192,74,58,0.28)"/>
+                    <circle class="point-dot" r="5.5" fill="#4F6B34" stroke="#FFF9EC" stroke-width="1.8"/>
+                    <line x1="-8" y1="0" x2="-26" y2="0" stroke="#8F7656" stroke-width="1"/>
+                    <rect x="-52" y="-11" width="24" height="22" rx="5" class="point-badge" fill="#FFF9EC" stroke="#C7AC80" stroke-width="1"/>
+                    <text x="-40" y="4" text-anchor="middle" font-size="11" font-weight="600" class="point-label" fill="#3A2A1C" data-i18n="寸">寸</text>
+                  </g>
+
+                  <g class="pulse-point cursor-pointer" data-pos="left-guan" transform="translate(83, 248)">
+                    <circle class="active-ring hidden pulse-ring" r="10" fill="rgba(192,74,58,0.28)"/>
+                    <circle class="point-dot" r="5.5" fill="#4F6B34" stroke="#FFF9EC" stroke-width="1.8"/>
+                    <line x1="-8" y1="0" x2="-26" y2="0" stroke="#8F7656" stroke-width="1"/>
+                    <rect x="-52" y="-11" width="24" height="22" rx="5" class="point-badge" fill="#FFF9EC" stroke="#C7AC80" stroke-width="1"/>
+                    <text x="-40" y="4" text-anchor="middle" font-size="11" font-weight="600" class="point-label" fill="#3A2A1C" data-i18n="關">關</text>
+                  </g>
+
+                  <g class="pulse-point cursor-pointer" data-pos="left-chi" transform="translate(84, 272)">
+                    <circle class="active-ring hidden pulse-ring" r="10" fill="rgba(192,74,58,0.28)"/>
+                    <circle class="point-dot" r="5.5" fill="#4F6B34" stroke="#FFF9EC" stroke-width="1.8"/>
+                    <line x1="-8" y1="0" x2="-26" y2="0" stroke="#8F7656" stroke-width="1"/>
+                    <rect x="-52" y="-11" width="24" height="22" rx="5" class="point-badge" fill="#FFF9EC" stroke="#C7AC80" stroke-width="1"/>
+                    <text x="-40" y="4" text-anchor="middle" font-size="11" font-weight="600" class="point-label" fill="#3A2A1C" data-i18n="尺">尺</text>
+                  </g>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Waveform Panel -->
+          <div class="bg-[#F7EEDD] rounded-xl border border-borderWarm p-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2 text-xs">
+                <span id="wavePosName" class="font-bold text-ink"><span data-i18n="右尺">右尺</span></span>
+                <span id="wavePosSub" class="text-inkSoft"><span data-i18n="下焦 · 下腹部 · 腎（命門）">下焦 · 下腹部 · 腎（命門）</span></span>
+              </div>
+              <button id="toggleSixBtn" class="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full border border-borderWarm bg-white hover:border-sage text-ink transition">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M3 6h18M3 12h18M3 18h18"/>
+                </svg>
+                <span><span data-i18n="六部示意">六部示意</span></span>
+              </button>
+            </div>
+
+            <!-- Single Live Waveform Canvas -->
+            <div id="singleWaveWrap" class="relative h-24 w-full bg-white rounded-lg border border-borderWarm/80 overflow-hidden">
+              <canvas id="pulseCanvas" class="w-full h-full block"></canvas>
+            </div>
+
+            <!-- Six-Position Comparison Grid (hidden until toggled) -->
+            <div id="sixWaveGrid" class="hidden grid-cols-2 sm:grid-cols-3 gap-2">
+              <!-- Rendered dynamically -->
+            </div>
+            <p id="sixWaveNote" class="hidden mt-1.5 text-[11px] text-inkSoft"><span data-i18n="同一脈象於六部之示意，未模擬部位差異。">同一脈象於六部之示意，未模擬部位差異。</span></p>
+
+            <!-- Playback Controls -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-2.5">
+              <div class="flex items-center gap-2">
+                <button id="playPauseBtn" class="w-8 h-8 rounded-full bg-sage hover:bg-sageDark text-white flex items-center justify-center transition" title="播放 / 暫停" data-i18n-title="播放 / 暫停">
+                  <svg id="playPauseIcon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                    <rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>
+                  </svg>
+                </button>
+                <div class="inline-flex items-center rounded-lg border border-borderWarm bg-white text-[11px] overflow-hidden">
+                  <button data-speed="0.5" class="speed-btn px-2 py-1 text-inkSoft hover:bg-[#F1E7D3]">0.5x</button>
+                  <button data-speed="1" class="speed-btn px-2 py-1 bg-sage text-white font-medium">1x</button>
+                  <button data-speed="1.5" class="speed-btn px-2 py-1 text-inkSoft hover:bg-[#F1E7D3]">1.5x</button>
+                  <button data-speed="2" class="speed-btn px-2 py-1 text-inkSoft hover:bg-[#F1E7D3]">2x</button>
+                </div>
+                <span id="bpmDisplay" class="text-[11px] text-inkSoft ml-1"><span data-i18n="約 72 次/分">約 72 次/分</span></span>
+              </div>
+              <select id="wavePulseSelect" class="text-xs border border-borderWarm rounded-lg px-2.5 py-1 bg-white text-ink focus:outline-none focus:border-sage">
+                <!-- Synced with 28 pulses -->
+              </select>
+            </div>
+          </div>
+
+          <div class="mt-2.5 text-[11px] text-inkSoft/90 leading-relaxed flex items-start gap-1.5">
+            <span class="inline-block mt-0.5 text-sage">ⓘ</span>
+            <span><span data-i18n="本圖譜供教學與學習參考。中醫脈象診斷須結合望、聞、問、切四診合參，波形僅作指感視覺化輔助，不可單憑脈象自我診斷或替代專業醫師診療。">本圖譜供教學與學習參考。中醫脈象診斷須結合望、聞、問、切四診合參，波形僅作指感視覺化輔助，不可單憑脈象自我診斷或替代專業醫師診療。</span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Inspector Panel: Organ Mapping + Pulse Card + 3-Finger Simulation -->
+      <aside class="lg:col-span-4 xl:col-span-3 flex flex-col gap-3">
+        <!-- Traditional Organ Mapping Card -->
+        <div class="bg-card rounded-2xl border border-borderWarm p-4 shadow-sm">
+          <div class="flex items-center gap-1.5 text-[11px] font-medium text-sage mb-2">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>
+            </svg>
+            <span><span data-i18n="傳統分候">傳統分候</span></span>
+          </div>
+
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex-1 min-w-0">
+              <h3 id="orgPosTitle" class="font-tcm text-2xl font-bold text-ink"><span data-i18n="右尺">右尺</span></h3>
+              <div id="orgJiao" class="text-xs font-semibold text-vermilion mt-0.5"><span data-i18n="下焦 · 下腹部">下焦 · 下腹部</span></div>
+              <div id="orgZang" class="text-xs text-inkSoft mt-0.5"><span data-i18n="腎（命門）· 腹中">腎（命門）· 腹中</span></div>
+            </div>
+            <!-- Interactive Torso Jiao Highlight SVG -->
+            <svg viewBox="0 0 88 106" class="w-20 h-24 shrink-0 rounded-xl bg-[#F3E9D5] border border-borderWarm/70 p-1">
+              <!-- Head -->
+              <circle cx="44" cy="14" r="8" fill="#D2BC96"/>
+              <!-- Torso -->
+              <path d="M24 28 C28 24 60 24 64 28 L72 54 L65 56 L60 40 L60 88 L46 88 L46 72 L42 72 L42 88 L28 88 L28 40 L23 56 L16 54 Z" fill="#D2BC96"/>
+              <!-- Upper Jiao (Chest) -->
+              <rect id="jiao-upper" x="30" y="30" width="28" height="17" rx="5" fill="#B99D70" opacity="0.55" class="transition-all duration-300"/>
+              <!-- Middle Jiao (Upper abdomen) -->
+              <rect id="jiao-middle" x="30" y="49" width="28" height="16" rx="5" fill="#B99D70" opacity="0.55" class="transition-all duration-300"/>
+              <!-- Lower Jiao (Lower abdomen) -->
+              <rect id="jiao-lower" x="30" y="67" width="28" height="18" rx="5" fill="#C04A3A" opacity="0.88" class="transition-all duration-300"/>
+            </svg>
+          </div>
+
+          <div class="mt-3 pt-3 border-t border-borderWarm/70 text-xs text-inkSoft leading-relaxed">
+            <p id="orgFingerDesc" class="font-medium text-ink"><span data-i18n="無名指按尺：落於關部之後（靠肘側）。">無名指按尺：落於關部之後（靠肘側）。</span></p>
+            <p class="mt-1 text-[11px]"><span data-i18n="此為中醫傳統分候定位，不同醫家略有差異，左右不代表實際臟器位置。">此為中醫傳統分候定位，不同醫家略有差異，左右不代表實際臟器位置。</span></p>
+          </div>
+        </div>
+
+        <!-- Pulse Detail & 3-Finger Press Simulation Card -->
+        <div class="bg-card rounded-2xl border border-borderWarm p-4 shadow-sm">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 id="detailName" class="font-tcm text-2xl font-bold text-ink"><span data-i18n="滑脈">滑脈</span></h3>
+              <div id="detailPinyin" class="text-xs text-inkSoft mt-0.5">Huá mài · Slippery</div>
+            </div>
+            <button id="favToggleBtn" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-borderWarm text-xs font-medium text-inkSoft hover:border-sage hover:text-sage transition">
+              <svg id="favIcon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+              </svg>
+              <span id="favLabel"><span data-i18n="收藏">收藏</span></span>
+            </button>
+          </div>
+
+          <div class="mt-2 flex flex-wrap gap-1.5">
+            <span id="detailCat" class="text-[11px] px-2 py-0.5 rounded-full bg-sageSoft text-sage font-medium"><span data-i18n="實類">實類</span></span>
+            <span id="detailRhythm" class="text-[11px] px-2 py-0.5 rounded-full bg-[#F1E7D3] text-inkSoft font-medium"><span data-i18n="流利圓滑">流利圓滑</span></span>
+          </div>
+
+          <p id="detailShort" class="mt-2.5 text-sm text-ink font-medium leading-relaxed">
+            <span data-i18n="往來流利，應指圓滑，如珠走盤。">往來流利，應指圓滑，如珠走盤。</span>
+          </p>
+
+          <!-- Three-Finger Press Simulation -->
+          <div class="mt-3.5 bg-[#F7EEDD] rounded-xl border border-borderWarm/80 p-3">
+            <div class="flex items-center justify-between text-[11px] mb-2">
+              <span class="font-semibold text-ink flex items-center gap-1.5">
+                <span id="simBeatDot" class="w-2 h-2 rounded-full bg-vermilion inline-block"></span>
+                <span><span data-i18n="三指觸壓示意">三指觸壓示意</span></span>
+              </span>
+              <span id="depthFeelBadge" class="font-semibold text-vermilion bg-vermilionSoft px-2 py-0.5 rounded-full"><span data-i18n="中取：流利">中取：流利</span></span>
+            </div>
+
+            <!-- Interactive SVG Cross-Section of Skin, Pulsing Vessel, and 3 Reactive Fingertips -->
+            <svg viewBox="0 0 260 116" class="w-full h-auto rounded-lg bg-gradient-to-b from-[#FFF9EC] to-[#F0E4CC] border border-borderWarm/60">
+              <!-- Skin & subcutaneous layers -->
+              <rect x="0" y="56" width="260" height="60" fill="#EED2B8"/>
+              <path id="simSkinSurface" d="M0,56 L260,56" stroke="#DFB695" stroke-width="4" fill="none"/>
+              <rect x="0" y="95" width="260" height="21" fill="#DFC3AA"/>
+              <text x="8" y="109" font-size="9" fill="#7A5A3E" data-i18n="橈骨（沉取基底）">橈骨（沉取基底）</text>
+              <text x="252" y="109" text-anchor="end" font-size="8" fill="#7A5A3E" data-i18n="← 血流方向">← 血流方向</text>
+
+              <!-- Dynamic pulsing artery vessel paths (updated every frame) -->
+              <path id="simVesselOuterPath" fill="#D57A66" opacity="0.92" d=""/>
+              <path id="simVesselInnerPath" fill="#B84A3A" d=""/>
+              <path id="simVesselHighlight" fill="none" stroke="#FFC4B8" stroke-width="1.8" opacity="0.85" stroke-linecap="round" d=""/>
+              <!-- Hollow core for Kou / Ge / Xu / San -->
+              <path id="simVesselHollowPath" fill="#FFF9EC" opacity="0" d=""/>
+
+              <!-- Flowing blood particles inside cross-section -->
+              <g id="simFlowDots">
+                <circle r="3" fill="#FFD9D0" opacity="0.85"/>
+                <circle r="2.4" fill="#FFD9D0" opacity="0.7"/>
+                <circle r="2.8" fill="#FFD9D0" opacity="0.8"/>
+              </g>
+
+              <!-- 3 Fingers (Index=寸, Middle=關, Ring=尺) -->
+              <g id="simFingersBase" class="finger-base" transform="translate(0, 10)">
+                <!-- Index (寸) -->
+                <g id="simFingerCun" class="finger-bounce">
+                  <path d="M55 2 L83 2 L83 41 C83 49 77 52 69 52 C61 52 55 49 55 41 Z" fill="#F2D1B8" stroke="#C59372" stroke-width="1.2"/>
+                  <rect x="61" y="30" width="16" height="13" rx="6" fill="#FAF0E8" opacity="0.78"/>
+                  <text x="69" y="21" text-anchor="middle" font-size="10" fill="#7A6048" font-weight="600" data-i18n="寸">寸</text>
+                  <circle id="ringCun" cx="69" cy="49" r="3" fill="#C04A3A" opacity="0"/>
+                </g>
+                <!-- Middle (關) -->
+                <g id="simFingerGuan" class="finger-bounce">
+                  <path d="M116 -2 L144 -2 L144 41 C144 49 138 52 130 52 C122 52 116 49 116 41 Z" fill="#F2D1B8" stroke="#C59372" stroke-width="1.2"/>
+                  <rect x="122" y="30" width="16" height="13" rx="6" fill="#FAF0E8" opacity="0.78"/>
+                  <text x="130" y="21" text-anchor="middle" font-size="10" fill="#7A6048" font-weight="600" data-i18n="關">關</text>
+                  <circle id="ringGuan" cx="130" cy="49" r="3" fill="#C04A3A" opacity="0"/>
+                </g>
+                <!-- Ring (尺) -->
+                <g id="simFingerChi" class="finger-bounce">
+                  <path d="M177 2 L205 2 L205 41 C205 49 199 52 191 52 C183 52 177 49 177 41 Z" fill="#F2D1B8" stroke="#C59372" stroke-width="1.2"/>
+                  <rect x="183" y="30" width="16" height="13" rx="6" fill="#FAF0E8" opacity="0.78"/>
+                  <text x="191" y="21" text-anchor="middle" font-size="10" fill="#7A6048" font-weight="600" data-i18n="尺">尺</text>
+                  <circle id="ringChi" cx="191" cy="49" r="3" fill="#C04A3A" opacity="0"/>
+                </g>
+              </g>
+            </svg>
+
+            <!-- Depth Selector Buttons -->
+            <div class="grid grid-cols-3 gap-1.5 mt-2.5">
+              <button data-depth="light" class="depth-btn py-1.5 rounded-lg text-xs font-medium border border-borderWarm bg-white text-inkSoft transition"><span data-i18n="輕取">輕取</span></button>
+              <button data-depth="mid" class="depth-btn py-1.5 rounded-lg text-xs font-medium border border-borderWarm depth-btn-active transition"><span data-i18n="中取">中取</span></button>
+              <button data-depth="deep" class="depth-btn py-1.5 rounded-lg text-xs font-medium border border-borderWarm bg-white text-inkSoft transition"><span data-i18n="沉取">沉取</span></button>
+            </div>
+            <p id="depthDesc" class="mt-2 text-[11px] text-inkSoft leading-relaxed"></p>
+          </div>
+
+          <!-- Clinical Meaning -->
+          <div class="mt-3.5 pt-3 border-t border-borderWarm/70">
+            <div class="text-[11px] font-semibold text-sage mb-1"><span data-i18n="指感與常見主病">指感與常見主病</span></div>
+            <p id="detailClinical" class="text-xs text-inkSoft leading-relaxed"></p>
+            <div class="mt-2.5 text-[11px] text-inkSoft bg-[#F1E7D3] rounded-lg px-2.5 py-2">
+              <span id="detailVerseLabel" class="font-semibold text-ink"><span data-i18n="古籍口訣：">古籍口訣：</span></span><span id="detailVerse"></span>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- VIEW 2: PULSE COMPARISON -->
+    <section id="view-compare" class="hidden">
+      <div class="bg-card rounded-2xl border border-borderWarm p-4 sm:p-6 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="font-tcm text-2xl font-bold text-ink"><span data-i18n="脈象波形與特徵比較">脈象波形與特徵比較</span></h2>
+            <p class="text-xs text-inkSoft mt-0.5"><span data-i18n="選擇任意兩種脈象，即時疊圖比較節律、脈位、脈力與臨床主病。">選擇任意兩種脈象，即時疊圖比較節律、脈位、脈力與臨床主病。</span></p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="cmpSelectA" class="text-sm border border-sage/40 bg-sageSoft/50 rounded-lg px-3 py-1.5 font-medium text-sage"></select>
+            <span class="text-xs text-inkSoft font-bold">VS</span>
+            <select id="cmpSelectB" class="text-sm border border-vermilion/40 bg-vermilionSoft/50 rounded-lg px-3 py-1.5 font-medium text-vermilion"></select>
+          </div>
+        </div>
+
+        <div class="relative h-56 w-full bg-[#F7EEDD] rounded-xl border border-borderWarm overflow-hidden p-2">
+          <canvas id="compareCanvas" class="w-full h-full block"></canvas>
+          <div class="absolute top-3 right-3 flex items-center gap-3 text-xs bg-white/90 px-2.5 py-1 rounded-full border border-borderWarm">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sage inline-block"></span><span id="cmpLegendA"><span data-i18n="浮脈">浮脈</span></span></span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-vermilion inline-block"></span><span id="cmpLegendB"><span data-i18n="沉脈">沉脈</span></span></span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4" id="compareCards"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: CUN GUAN CHI GUIDE -->
+    <section id="view-cun" class="hidden">
+      <div class="bg-card rounded-2xl border border-borderWarm p-4 sm:p-6 shadow-sm">
+        <h2 class="font-tcm text-2xl font-bold text-ink"><span data-i18n="寸、關、尺三部定法與切脈要領">寸、關、尺三部定法與切脈要領</span></h2>
+        <p class="text-xs text-inkSoft mt-1 mb-5"><span data-i18n="中醫診脈多取「寸口」（橈動脈搏動處），依高骨（橈骨莖突）為標誌分為寸、關、尺三部。">中醫診脈多取「寸口」（橈動脈搏動處），依高骨（橈骨莖突）為標誌分為寸、關、尺三部。</span></p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="p-4 rounded-xl bg-[#F7EEDD] border border-borderWarm">
+            <div class="w-9 h-9 rounded-lg bg-sage text-white font-tcm font-bold flex items-center justify-center mb-3"><span data-i18n="寸">寸</span></div>
+            <h3 class="font-bold text-base text-ink"><span data-i18n="寸部（食指）">寸部（食指）</span></h3>
+            <p class="text-xs text-inkSoft mt-1 leading-relaxed"><span data-i18n="位於關前（靠腕橫紋、掌側），食指輕按。候上焦：左寸主心（膻中），右寸主肺（胸中）。">位於關前（靠腕橫紋、掌側），食指輕按。候上焦：左寸主心（膻中），右寸主肺（胸中）。</span></p>
+          </div>
+          <div class="p-4 rounded-xl bg-[#F7EEDD] border border-borderWarm">
+            <div class="w-9 h-9 rounded-lg bg-vermilion text-white font-tcm font-bold flex items-center justify-center mb-3"><span data-i18n="關">關</span></div>
+            <h3 class="font-bold text-base text-ink"><span data-i18n="關部（中指）">關部（中指）</span></h3>
+            <p class="text-xs text-inkSoft mt-1 leading-relaxed"><span data-i18n="先以中指正按橈骨莖突（高骨）內側定關部。候中焦：左關主肝（膽），右關主脾（胃）。">先以中指正按橈骨莖突（高骨）內側定關部。候中焦：左關主肝（膽），右關主脾（胃）。</span></p>
+          </div>
+          <div class="p-4 rounded-xl bg-[#F7EEDD] border border-borderWarm">
+            <div class="w-9 h-9 rounded-lg bg-gold text-white font-tcm font-bold flex items-center justify-center mb-3"><span data-i18n="尺">尺</span></div>
+            <h3 class="font-bold text-base text-ink"><span data-i18n="尺部（無名指）">尺部（無名指）</span></h3>
+            <p class="text-xs text-inkSoft mt-1 leading-relaxed"><span data-i18n="位於關後（靠肘側），無名指落指即為尺部。候下焦：左尺主腎（小腸/膀胱），右尺主腎（命門/大腸）。">位於關後（靠肘側），無名指落指即為尺部。候下焦：左尺主腎（小腸/膀胱），右尺主腎（命門/大腸）。</span></p>
+            <p class="text-[11px] text-inkSoft/80 mt-2 pt-2 border-t border-borderWarm/60 leading-relaxed"><span data-i18n="本圖採《景岳全書》分候；《脈經》另有小腸配左寸、大腸配右寸之說，各家略有差異。">本圖採《景岳全書》分候；《脈經》另有小腸配左寸、大腸配右寸之說，各家略有差異。</span></p>
+          </div>
+        </div>
+        <div class="mt-5 p-4 rounded-xl bg-sageSoft/60 border border-sage/20">
+          <h3 class="font-semibold text-sm text-sage mb-2"><span data-i18n="三種指力：輕取、中取、沉取">三種指力：輕取、中取、沉取</span></h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-ink leading-relaxed">
+            <div><span class="font-bold"><span data-i18n="輕取（舉）：">輕取（舉）：</span></span><span data-i18n="手指輕搭皮膚即可得脈，主要辨別浮脈類及表證。">手指輕搭皮膚即可得脈，主要辨別浮脈類及表證。</span></div>
+            <div><span class="font-bold"><span data-i18n="中取（尋）：">中取（尋）：</span></span><span data-i18n="略加重指力至皮肉之間，感受脈體寬窄、流利度與緊張度。">略加重指力至皮肉之間，感受脈體寬窄、流利度與緊張度。</span></div>
+            <div><span class="font-bold"><span data-i18n="沉取（按）：">沉取（按）：</span></span><span data-i18n="重按至筋骨之間，主要辨別沉脈類、裏證與臟氣虛實。">重按至筋骨之間，主要辨別沉脈類、裏證與臟氣虛實。</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: ORGANS MAPPING -->
+    <section id="view-organs" class="hidden">
+      <div class="bg-card rounded-2xl border border-borderWarm p-4 sm:p-6 shadow-sm">
+        <h2 class="font-tcm text-2xl font-bold text-ink"><span data-i18n="左右六部脈象與臟腑對應總表">左右六部脈象與臟腑對應總表</span></h2>
+        <p class="text-xs text-inkSoft mt-1 mb-4"><span data-i18n="點擊任一脈位，可直接跳回「雙腕脈動」檢視該脈位動畫與分候。">點擊任一脈位，可直接跳回「雙腕脈動」檢視該脈位動畫與分候。</span></p>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm border-collapse">
+            <thead>
+              <tr class="bg-[#F7EEDD] border-b border-borderWarm text-left text-xs text-inkSoft">
+                <th class="p-3"><span data-i18n="脈位">脈位</span></th>
+                <th class="p-3"><span data-i18n="對應三焦">對應三焦</span></th>
+                <th class="p-3"><span data-i18n="傳統主候臟腑">傳統主候臟腑</span></th>
+                <th class="p-3"><span data-i18n="常用指法">常用指法</span></th>
+                <th class="p-3"><span data-i18n="常見臨床關聯">常見臨床關聯</span></th>
+              </tr>
+            </thead>
+            <tbody id="organTableBody" class="divide-y divide-borderWarm/70 text-xs"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: INTERACTIVE QUIZ -->
+    <section id="view-quiz" class="hidden">
+      <div class="max-w-2xl mx-auto bg-card rounded-2xl border border-borderWarm p-5 sm:p-6 shadow-sm">
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="font-tcm text-2xl font-bold text-ink"><span data-i18n="看波辨脈小測驗">看波辨脈小測驗</span></h2>
+            <p class="text-xs text-inkSoft mt-0.5"><span data-i18n="觀察動態脈波與指感線索，選出正確的脈象。">觀察動態脈波與指感線索，選出正確的脈象。</span></p>
+          </div>
+          <div class="text-xs font-semibold px-3 py-1.5 rounded-full bg-sageSoft text-sage"><span data-i18n="得分：">得分：</span><span id="quizScore">0</span> / <span id="quizTotal">0</span></div>
+        </div>
+
+        <div class="relative h-28 w-full bg-[#F7EEDD] rounded-xl border border-borderWarm overflow-hidden mb-3">
+          <canvas id="quizCanvas" class="w-full h-full block"></canvas>
+        </div>
+
+        <div id="quizHint" class="text-sm text-ink bg-[#F7EEDD] border border-borderWarm rounded-xl p-3 mb-4 leading-relaxed"></div>
+        <div id="quizOptions" class="grid grid-cols-2 gap-2.5"></div>
+        <div id="quizFeedback" class="hidden mt-4 p-3 rounded-xl text-xs leading-relaxed"></div>
+        <button id="quizNextBtn" class="hidden mt-4 w-full py-2.5 rounded-xl bg-sage hover:bg-sageDark text-white text-sm font-medium transition"><span data-i18n="下一題">下一題</span></button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Favorites Modal Drawer -->
+  <div id="favModal" class="hidden fixed inset-0 z-50 bg-black/35 backdrop-blur-[1px] flex justify-end">
+    <div class="bg-card w-full max-w-sm h-full p-5 shadow-2xl flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-borderWarm">
+        <h3 class="font-tcm text-xl font-bold text-ink"><span data-i18n="我的收藏脈象">我的收藏脈象</span></h3>
+        <button id="closeFavBtn" class="p-1.5 rounded-lg hover:bg-[#F1E7D3] text-inkSoft">✕</button>
+      </div>
+      <div id="favList" class="flex-1 overflow-y-auto py-3 space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-ink text-white text-xs px-4 py-2 rounded-full shadow-lg transition"></div>
+
+  <script src="./i18n.js"></script>
+  <script>
+    // ===================== 28 PULSES GROUNDED DATA =====================
+    const PULSES = [
+      { id: 'fu', name: '浮脈', pinyin: 'Fú mài · Floating', cat: '浮類', rhythm: '輕取即得', bpm: 74, wave: 'floating', depth: { light: { feel: '明顯有力', val: 85, hollow: false, desc: '輕按皮膚即清楚觸及脈搏跳動。' }, mid: { feel: '稍減', val: 62, hollow: false, desc: '指力略增時脈勢稍弱。' }, deep: { feel: '減弱', val: 38, hollow: false, desc: '重按至筋骨處，搏動明顯變弱。' } }, short: '舉之有餘，按之不足。', clinical: '主表證，亦見於虛陽浮越或氣血不足。浮而有力為表實，浮而無力為表虛。', verse: '浮脈惟從肉上行，如循榆莢似毛輕。' },
+      { id: 'chen', name: '沉脈', pinyin: 'Chén mài · Deep', cat: '沉類', rhythm: '重按始得', bpm: 68, wave: 'deep', depth: { light: { feel: '幾不可得', val: 18, hollow: false, desc: '輕搭皮膚不易察覺搏動。' }, mid: { feel: '微弱隱約', val: 42, hollow: false, desc: '中取始覺脈體漸現。' }, deep: { feel: '清晰明顯', val: 88, hollow: false, desc: '重按至筋骨處方能清楚摸到。' } }, short: '輕取不應，重按始得。', clinical: '主裏證。沉而有力為裏實，沉而無力為裏虛（陽氣不足）。', verse: '水行潤下脈來沉，筋骨之間軟滑勻。' },
+      { id: 'chi', name: '遲脈', pinyin: 'Chí mài · Slow', cat: '遲類', rhythm: '一息不足四至', bpm: 50, wave: 'slow', depth: { light: { feel: '偏緩', val: 48, hollow: false, desc: '跳動頻率明顯偏慢。' }, mid: { feel: '清晰緩慢', val: 68, hollow: false, desc: '每分鐘少於 60 次，節律尚勻。' }, deep: { feel: '沉緩', val: 60, hollow: false, desc: '重按仍保持緩慢節律。' } }, short: '脈來遲慢，一息不足四至（<60次/分）。', clinical: '主寒證（寒凝阻滯陽氣）。亦可見於邪熱結聚之裏實證，或平素體質健壯之運動員。', verse: '遲來一息至惟三，陽不勝陰氣血寒。' },
+      { id: 'shu', name: '數脈', pinyin: 'Shuò mài · Rapid', cat: '數類', rhythm: '一息五至以上', bpm: 108, wave: 'rapid', depth: { light: { feel: '急促', val: 72, hollow: false, desc: '輕取即覺跳動偏快。' }, mid: { feel: '頻數清晰', val: 82, hollow: false, desc: '每分鐘超過 90 次。' }, deep: { feel: '仍數', val: 68, hollow: false, desc: '重按脈率依然迅速。' } }, short: '脈來急促，一息五至以上（>90次/分）。', clinical: '主熱證。數而有力為實熱，數而無力為虛熱。亦可見於情緒激動或運動後。', verse: '數脈息間常六至，陰微陽盛必狂煩。' },
+      { id: 'xu', name: '虛脈', pinyin: 'Xū mài · Vacuous', cat: '虛類', rhythm: '舉按無力', bpm: 70, wave: 'weak', depth: { light: { feel: '空軟無力', val: 45, hollow: true, desc: '輕取雖寬大，但缺乏彈性張力。' }, mid: { feel: '鬆軟', val: 38, hollow: true, desc: '略按即覺搏動軟弱空虛。' }, deep: { feel: '豁然無力', val: 22, hollow: true, desc: '重按脈勢空豁不振。' } }, short: '三部脈舉之無力，按之空豁。', clinical: '主虛證，多為氣血兩虛。', verse: '舉之遲大按之鬆，脈狀無涯類谷空。' },
+      { id: 'shi', name: '實脈', pinyin: 'Shí mài · Replete', cat: '實類', rhythm: '舉按皆有力', bpm: 76, wave: 'replete', depth: { light: { feel: '充實', val: 82, hollow: false, desc: '輕取即覺脈體充盈。' }, mid: { feel: '飽滿堅實', val: 94, hollow: false, desc: '中取應指寬長飽滿。' }, deep: { feel: '有力不散', val: 96, hollow: false, desc: '重按仍覺搏動強勁有力。' } }, short: '三部脈舉按皆有力，長大而堅實。', clinical: '主實證。亦可見於氣血旺盛之壯年人。', verse: '浮沉皆得大而長，應指無虛幅幅強。' },
+      { id: 'hua', name: '滑脈', pinyin: 'Huá mài · Slippery', cat: '實類', rhythm: '圓滑流利', bpm: 80, wave: 'slippery', depth: { light: { feel: '滑利', val: 74, hollow: false, desc: '輕取即覺圓潤滑動。' }, mid: { feel: '如珠走盤', val: 88, hollow: false, desc: '往來流利，應指圓滑連貫。' }, deep: { feel: '仍流暢', val: 78, hollow: false, desc: '重按仍具圓潤彈性。' } }, short: '往來流利，應指圓滑，如珠走盤。', clinical: '主痰濕、食積、實熱。亦常見於健康青壯年及婦女妊娠期。', verse: '滑脈如珠替替然，往來流利卻還前。' },
+      { id: 'se', name: '澀脈', pinyin: 'Sè mài · Choppy', cat: '遲類', rhythm: '往來艱澀', bpm: 64, wave: 'choppy', depth: { light: { feel: '細澀', val: 38, hollow: false, desc: '輕取感覺不暢。' }, mid: { feel: '如輕刀刮竹', val: 52, hollow: false, desc: '脈波上升下降緩慢艱滯，缺乏滑潤感。' }, deep: { feel: '滯而不利', val: 48, hollow: false, desc: '重按依然澀滯不流暢。' } }, short: '細而遲，往來難，短且散，如輕刀刮竹。', clinical: '澀而有力主氣滯血瘀、痰食內停；澀而無力主精傷血少。', verse: '細遲短澀往來難，散止依稀應指間。' },
+      { id: 'xi', name: '細脈', pinyin: 'Xì mài · Fine', cat: '虛類', rhythm: '細直如線', bpm: 78, wave: 'fine', depth: { light: { feel: '微細', val: 30, hollow: false, desc: '輕取不易觸及。' }, mid: { feel: '細如絲線', val: 42, hollow: false, desc: '脈體細小如線，但應指清楚不斷。' }, deep: { feel: '細而清楚', val: 54, hollow: false, desc: '重按仍可清楚辨認線狀搏動。' } }, short: '脈細如線，但應指明顯。', clinical: '主氣血兩虛、諸虛勞損，亦見於濕邪困阻。', verse: '細來纍纍細如絲，應指沉沉無絕期。' },
+      { id: 'hong', name: '洪脈', pinyin: 'Hóng mài · Surging', cat: '浮類', rhythm: '來盛去衰', bpm: 88, wave: 'surging', depth: { light: { feel: '滔滔滿指', val: 92, hollow: false, desc: '輕取即覺洶湧寬大，來勢澎湃。' }, mid: { feel: '洪大澎湃', val: 86, hollow: false, desc: '脈峰高聳，去勢稍緩。' }, deep: { feel: '寬而稍減', val: 60, hollow: false, desc: '重按不如浮取之洶湧。' } }, short: '脈形寬大，波濤洶湧，來盛去衰。', clinical: '主氣分熱盛（陽明熱證），亦見於夏季暑熱或劇烈運動後。', verse: '脈來洪盛去還衰，滿指滔滔應夏時。' },
+      { id: 'ru', name: '濡脈', pinyin: 'Rú mài · Soggy', cat: '浮類', rhythm: '浮細而軟', bpm: 72, wave: 'soggy', depth: { light: { feel: '浮軟細小', val: 60, hollow: false, desc: '輕按可得，如帛在水中軟綿。' }, mid: { feel: '按之欲無', val: 32, hollow: false, desc: '指力略增即顯軟弱。' }, deep: { feel: '幾不可得', val: 15, hollow: false, desc: '重按幾乎無法觸及。' } }, short: '浮細而軟，如絮浮水面，重按即無。', clinical: '主諸虛證，尤多見於濕邪困脾。', verse: '濡形浮細按須輕，水面浮綿力不禁。' },
+      { id: 'ruo', name: '弱脈', pinyin: 'Ruò mài · Weak', cat: '沉類', rhythm: '極軟而沉細', bpm: 66, wave: 'weakdeep', depth: { light: { feel: '不應', val: 12, hollow: false, desc: '輕取完全觸摸不到。' }, mid: { feel: '微軟', val: 28, hollow: false, desc: '中取僅微弱感。' }, deep: { feel: '沉細無力', val: 45, hollow: false, desc: '重按始得，但軟弱無力。' } }, short: '極軟而沉細，輕取不得，重按始知。', clinical: '主陽氣衰微、氣血俱虛。', verse: '弱來無力按之柔，柔細而沉不見浮。' },
+      { id: 'xian', name: '弦脈', pinyin: 'Xián mài · Wiry', cat: '實類', rhythm: '端直以長', bpm: 72, wave: 'wiry', depth: { light: { feel: '挺直有張力', val: 74, hollow: false, desc: '輕取即覺血管壁偏緊直。' }, mid: { feel: '如按琴弦', val: 88, hollow: false, desc: '端直以長，挺然指下，回彈迅速。' }, deep: { feel: '繃緊有力', val: 84, hollow: false, desc: '重按仍覺張力明顯不軟。' } }, short: '端直以長，如按琴弦。', clinical: '主肝膽病、諸痛證、痰飲。亦可見於老年人血管彈性減退或精神壓力大者。', verse: '弦脈迢迢端直長，肝經木旺土應傷。' },
+      { id: 'jin', name: '緊脈', pinyin: 'Jǐn mài · Tight', cat: '實類', rhythm: '繃急彈指', bpm: 78, wave: 'tight', depth: { light: { feel: '急促繃緊', val: 78, hollow: false, desc: '輕取覺左右彈指。' }, mid: { feel: '如牽繩轉索', val: 92, hollow: false, desc: '脈勢繃急有力，彈性張力高於弦脈。' }, deep: { feel: '堅緊不鬆', val: 88, hollow: false, desc: '重按仍緊繃有力。' } }, short: '脈來繃急，狀如牽繩轉索，左右彈指。', clinical: '主實寒證、痛證及宿食停滯。', verse: '舉如轉索切如繩，脈象因之得緊名。' },
+      { id: 'jie', name: '結脈', pinyin: 'Jié mài · Knotted', cat: '遲類', rhythm: '緩而時一止', bpm: 54, wave: 'knotted', depth: { light: { feel: '間歇不勻', val: 48, hollow: false, desc: '跳動偏慢，偶有停頓。' }, mid: { feel: '緩而時止', val: 65, hollow: false, desc: '脈率緩慢，停歇沒有固定週期。' }, deep: { feel: '止無定數', val: 62, hollow: false, desc: '停頓間隔不規則。' } }, short: '脈來緩慢，時見一止，止無定數。', clinical: '主陰盛氣結、寒痰瘀血；若伴無力則主氣血虛衰。現代醫學常見於緩慢性早搏等心律不整。', verse: '結脈緩而時一止，獨陰偏盛欲亡陽。' },
+      { id: 'dai', name: '代脈', pinyin: 'Dài mài · Intermittent', cat: '虛類', rhythm: '止有定數', bpm: 58, wave: 'intermittent', depth: { light: { feel: '規律停歇', val: 42, hollow: false, desc: '搏動弱，每數跳固定停一拍。' }, mid: { feel: '止有定數', val: 58, hollow: false, desc: '停歇時間較長且有規律性。' }, deep: { feel: '遲緩無力', val: 52, hollow: false, desc: '復搏時力弱。' } }, short: '脈來一止，止有定數，良久方還。', clinical: '主臟氣衰微，亦見於跌撲損傷、七情驚恐或痛證。', verse: '動而中止不能還，復動因而作代看。' },
+      { id: 'cu', name: '促脈', pinyin: 'Cù mài · Abrupt', cat: '數類', rhythm: '數而時一止', bpm: 112, wave: 'abrupt', depth: { light: { feel: '急數不齊', val: 74, hollow: false, desc: '頻數急促中夾雜停跳。' }, mid: { feel: '數而時止', val: 82, hollow: false, desc: '節律偏快，停歇無定數。' }, deep: { feel: '亢急不勻', val: 70, hollow: false, desc: '快而不規則。' } }, short: '脈來急數，時見一止，止無定數。', clinical: '主陽盛實熱、氣血痰食停滯；亦見於心氣不足之快心率早搏。', verse: '促脈數而時一止，此為陽極欲亡陰。' },
+      { id: 'huan', name: '緩脈', pinyin: 'Huǎn mài · Moderate', cat: '遲類', rhythm: '一息四至和緩', bpm: 68, wave: 'normal', depth: { light: { feel: '柔和', val: 60, hollow: false, desc: '浮取柔和適中。' }, mid: { feel: '從容和緩', val: 74, hollow: false, desc: '一息四至，均勻從容，有胃氣之象。' }, deep: { feel: '沉穩柔和', val: 66, hollow: false, desc: '重按不亢不弱。' } }, short: '一息四至（約60-72次/分），來去怠緩柔和。', clinical: '多屬健康常脈（胃氣充沛之象）。若伴倦怠沉困，則主濕邪困脾或脾胃虛弱。', verse: '緩脈阿阿四至通，柳梢裊裊颺輕風。' },
+      { id: 'chang', name: '長脈', pinyin: 'Cháng mài · Long', cat: '實類', rhythm: '首尾端直', bpm: 72, wave: 'long', depth: { light: { feel: '過於本位', val: 72, hollow: false, desc: '脈體超越寸尺本位。' }, mid: { feel: '長而條達', val: 82, hollow: false, desc: '首尾端直，超過本位。' }, deep: { feel: '充盈延展', val: 76, hollow: false, desc: '長而不亂。' } }, short: '首尾端直，超過本位，如循長竿。', clinical: '長而柔和為氣血充盈之常脈；長而硬直則主肝陽上亢、陽熱內盛。', verse: '過於本位脈名長，弦則非然但滿張。' },
+      { id: 'duan', name: '短脈', pinyin: 'Duǎn mài · Short', cat: '虛類', rhythm: '首尾俱短', bpm: 74, wave: 'short', depth: { light: { feel: '不及本位', val: 40, hollow: false, desc: '不及本位，兩端收縮，常見於寸部或尺部。' }, mid: { feel: '脈體短促', val: 54, hollow: false, desc: '首尾俱短，不能滿部。' }, deep: { feel: '澀短', val: 48, hollow: false, desc: '重按依然短小。' } }, short: '首尾俱短，不及本位，兩頭縮縮。', clinical: '短而無力主氣虛；短而有力主氣鬱痰瘀阻滯。', verse: '兩頭縮縮名為短，澀短遲遲細且難。' },
+      { id: 'wei', name: '微脈', pinyin: 'Wēi mài · Faint', cat: '虛類', rhythm: '極細極軟', bpm: 62, wave: 'faint', depth: { light: { feel: '似有似無', val: 16, hollow: false, desc: '極為微弱，若有若無。' }, mid: { feel: '欲絕未絕', val: 22, hollow: false, desc: '軟細難辨。' }, deep: { feel: '極微', val: 18, hollow: false, desc: '重按幾乎消失。' } }, short: '極細極軟，按之欲絕，若有若無。', clinical: '主陽氣衰微、氣血大虧，常見於久病體虛或危重證候。', verse: '微脈輕微瞥瞥乎，按之欲絕有如無。' },
+      { id: 'kou', name: '芤脈', pinyin: 'Kōu mài · Hollow', cat: '浮類', rhythm: '浮大中空', bpm: 84, wave: 'hollow', depth: { light: { feel: '浮大寬軟', val: 78, hollow: true, desc: '輕取寬大而柔軟，指下清楚。' }, mid: { feel: '中空', val: 55, hollow: true, desc: '按下中央有明顯空虛感，如按蔥管。' }, deep: { feel: '邊實中空', val: 40, hollow: true, desc: '重按兩旁尚有，中央空豁。' } }, short: '輕取寬而柔，按下有中空感，如按蔥管。', clinical: '常見於大失血、津液急劇耗傷之候，須結合血壓、心率與臨床徵象審慎評估。', verse: '芤形浮大軟如蔥，按之旁有中央空。' },
+      { id: 'san', name: '散脈', pinyin: 'Sàn mài · Scattered', cat: '浮類', rhythm: '浮散無根', bpm: 78, wave: 'scattered', depth: { light: { feel: '散漫無邊', val: 52, hollow: true, desc: '浮取漫無邊際，節律不齊。' }, mid: { feel: '散而無力', val: 28, hollow: true, desc: '略按即散開不聚。' }, deep: { feel: '全無', val: 8, hollow: true, desc: '重按完全消失無根。' } }, short: '浮散無根，至數不齊，按之即無。', clinical: '主元氣離散、臟腑精氣將絕，屬危重脈象。', verse: '散似楊花散漫飛，去來無定至難齊。' },
+      { id: 'ge', name: '革脈', pinyin: 'Gé mài · Drumskin', cat: '浮類', rhythm: '外急中空', bpm: 80, wave: 'drumskin', depth: { light: { feel: '浮而繃急', val: 84, hollow: true, desc: '表層弦急堅硬，如按鼓皮。' }, mid: { feel: '按之空虛', val: 56, hollow: true, desc: '稍重按即覺內裏空豁無物。' }, deep: { feel: '中空無根', val: 30, hollow: true, desc: '深層空虛乏力。' } }, short: '表面弦緊如鼓皮，按下有中空感。', clinical: '主亡血失精、半產漏下，為外強中乾、精血虧虛而氣浮於外之象。', verse: '革脈形如按鼓皮，芤弦相合脈寒虛。' },
+      { id: 'fu2', name: '伏脈', pinyin: 'Fú mài · Hidden', cat: '沉類', rhythm: '推筋著骨', bpm: 64, wave: 'hidden', depth: { light: { feel: '全無', val: 6, hollow: false, desc: '輕取完全無脈。' }, mid: { feel: '幾無', val: 14, hollow: false, desc: '中取亦難察覺。' }, deep: { feel: '貼骨始得', val: 76, hollow: false, desc: '須重按推筋著骨方能得脈。' } }, short: '重按推筋著骨始得，甚則伏而不見。', clinical: '主邪閉、厥證、劇痛（脈氣閉阻）或陽氣極度衰微。', verse: '伏脈推筋著骨尋，指間才動隱然深。' },
+      { id: 'lao', name: '牢脈', pinyin: 'Láo mài · Firm', cat: '沉類', rhythm: '沉按實大弦長', bpm: 66, wave: 'firm', depth: { light: { feel: '不應', val: 18, hollow: false, desc: '輕取幾乎無感覺。' }, mid: { feel: '隱約堅實', val: 48, hollow: false, desc: '中取漸覺堅硬。' }, deep: { feel: '實大弦長', val: 95, hollow: false, desc: '沉按實大弦長，堅牢不移。' } }, short: '沉按實大弦長，堅牢不移。', clinical: '主陰寒內盛、疝氣癥瘕等裏實積聚證。', verse: '弦長實大脈牢堅，牢位常居沉伏間。' },
+      { id: 'ji', name: '疾脈', pinyin: 'Jí mài · Racing', cat: '數類', rhythm: '一息七八至', bpm: 136, wave: 'racing', depth: { light: { feel: '極速躁急', val: 80, hollow: false, desc: '跳動極為迅速急促。' }, mid: { feel: '急疾如奔', val: 88, hollow: false, desc: '超過 120 次/分，來勢極快。' }, deep: { feel: '躁動不寧', val: 72, hollow: false, desc: '深層仍急疾。' } }, short: '脈來急疾，一息七八至（>120次/分）。', clinical: '主陽極陰竭、元氣將脫，或高熱、劇烈心律過快。', verse: '疾脈來時八至餘，陽亢陰竭命堪虞。' },
+      { id: 'dong', name: '動脈', pinyin: 'Dòng mài · Stirred', cat: '數類', rhythm: '短滑數如豆', bpm: 98, wave: 'stirred', depth: { light: { feel: '關部凸出', val: 78, hollow: false, desc: '多見於關部，搖搖如豆。' }, mid: { feel: '厥厥動搖', val: 90, hollow: false, desc: '短、滑、數兼備，跳動圓滑而急。' }, deep: { feel: '圓滑有力', val: 76, hollow: false, desc: '重按仍覺豆狀跳動。' } }, short: '見於關部，滑數有力，厥厥動搖如豆。', clinical: '主驚恐、痛證（陰陽相搏）。', verse: '動脈搖搖數在關，無頭無尾豆形團。' }
+    ];
+
+    const POSITIONS = {
+      'right-cun': { name: '右寸', displayName: '右寸', jiao: '上焦 · 胸部', zang: '肺 · 胸中', jiaoKey: 'upper', finger: '食指按寸：位於腕橫紋內側、關前方向。', assoc: '外感表邪、宣發肅降、呼吸與胸肺狀態。' },
+      'right-guan': { name: '右關', displayName: '右關', jiao: '中焦 · 上腹部', zang: '脾 · 胃', jiaoKey: 'middle', finger: '中指按關：正按高骨（橈骨莖突）內側定位。', assoc: '脾胃運化、食積痰濕、消化與中焦氣機。' },
+      'right-chi': { name: '右尺', displayName: '右尺', jiao: '下焦 · 下腹部', zang: '腎（命門）· 大腸 · 腹中', jiaoKey: 'lower', finger: '無名指按尺：落於關部之後（靠肘側）。', assoc: '命門元陽、溫煦功能、生殖與下焦水火。' },
+      'left-cun': { name: '左寸', displayName: '左寸', jiao: '上焦 · 胸部', zang: '心 · 膻中', jiaoKey: 'upper', finger: '食指按寸：位於腕橫紋內側、關前方向。', assoc: '心血營運行、神志睡眠與胸中氣血。' },
+      'left-guan': { name: '左關', displayName: '左關', jiao: '中焦 · 上腹部', zang: '肝 · 膽', jiaoKey: 'middle', finger: '中指按關：正按高骨（橈骨莖突）內側定位。', assoc: '肝氣疏泄、情緒壓力、筋脈與氣血條達。' },
+      'left-chi': { name: '左尺', displayName: '左尺', jiao: '下焦 · 下腹部', zang: '腎 · 膀胱 / 小腸', jiaoKey: 'lower', finger: '無名指按尺：落於關部之後（靠肘側）。', assoc: '腎陰腎精、腰膝骨髓與二便水液代謝。' }
+    };
+
+    // ===================== STATE =====================
+    let state = {
+      selectedPulseId: 'hua',
+      selectedPos: 'right-chi',
+      depth: 'mid',
+      isPlaying: true,
+      speed: 1,
+      zoom: 1,
+      handView: 'both',
+      showSix: false,
+      favorites: [],
+      cmpA: 'fu',
+      cmpB: 'chen',
+      phase: 0
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem('pulse_atlas_favs') || '[]');
+      if (Array.isArray(saved)) state.favorites = saved;
+    } catch (e) {}
+
+    function saveFavs() {
+      try { localStorage.setItem('pulse_atlas_favs', JSON.stringify(state.favorites)); } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 1800);
+    }
+
+    // ===================== WAVEFORM MATH =====================
+    function samplePulseWave(type, t) {
+      // t is cycle position [0, 1)
+      const gauss = (x, mu, sigma) => Math.exp(-Math.pow(x - mu, 2) / (2 * sigma * sigma));
+      let y = 0;
+      switch (type) {
+        case 'floating':
+          y = 0.95 * gauss(t, 0.16, 0.055) + 0.25 * gauss(t, 0.34, 0.06);
+          break;
+        case 'deep':
+          y = 0.42 * gauss(t, 0.22, 0.06) + 0.15 * gauss(t, 0.42, 0.07);
+          break;
+        case 'slow':
+          y = 0.72 * gauss(t, 0.18, 0.07) + 0.28 * gauss(t, 0.42, 0.08);
+          break;
+        case 'rapid':
+          y = 0.88 * gauss(t, 0.15, 0.048) + 0.22 * gauss(t, 0.36, 0.06);
+          break;
+        case 'racing':
+          // 疾：波峰更窄更尖、第二峰更低更靠近第一峰（急疾躁動）
+          y = 0.96 * gauss(t, 0.12, 0.022) + 0.16 * gauss(t, 0.25, 0.028);
+          break;
+        case 'slippery':
+          y = 0.85 * gauss(t, 0.14, 0.048) + 0.46 * gauss(t, 0.28, 0.055) + 0.14 * gauss(t, 0.46, 0.07);
+          break;
+        case 'choppy':
+          y = 0.55 * gauss(t, 0.20, 0.07) + 0.12 * Math.sin(t * 48) * gauss(t, 0.28, 0.12);
+          break;
+        case 'wiry':
+          // 弦：端直有力、波峰較寬平
+          y = 0.90 * gauss(t, 0.13, 0.044) + 0.34 * gauss(t, 0.29, 0.055) + 0.08 * gauss(t, 0.46, 0.05);
+          break;
+        case 'tight':
+          // 緊：波峰更尖銳，第二峰略高、回彈快
+          y = 1.02 * gauss(t, 0.10, 0.022) + 0.50 * gauss(t, 0.22, 0.032) + 0.06 * gauss(t, 0.36, 0.035);
+          break;
+        case 'surging':
+          y = 1.05 * gauss(t, 0.16, 0.068) + 0.32 * gauss(t, 0.38, 0.1);
+          break;
+        case 'hollow':
+          // 芤：中間凹陷較深而柔
+          y = 0.86 * gauss(t, 0.14, 0.040) + 0.66 * gauss(t, 0.33, 0.048) - 0.32 * gauss(t, 0.235, 0.028);
+          break;
+        case 'drumskin':
+          // 革：外緣尖銳、凹陷較淺
+          y = 0.94 * gauss(t, 0.13, 0.024) + 0.72 * gauss(t, 0.29, 0.028) - 0.14 * gauss(t, 0.21, 0.022);
+          break;
+        case 'fine':
+        case 'faint':
+          y = (type === 'faint' ? 0.18 : 0.34) * gauss(t, 0.17, 0.05) + 0.1 * gauss(t, 0.34, 0.06);
+          break;
+        case 'weak':
+          // 虛：寬而低、無力
+          y = 0.38 * gauss(t, 0.20, 0.095) + 0.14 * gauss(t, 0.44, 0.095);
+          break;
+        case 'weakdeep':
+          // 弱：窄而低
+          y = 0.36 * gauss(t, 0.18, 0.038) + 0.12 * gauss(t, 0.34, 0.045);
+          break;
+        case 'soggy':
+          // 濡：圓鈍而軟
+          y = 0.46 * gauss(t, 0.22, 0.072) + 0.22 * gauss(t, 0.42, 0.085);
+          break;
+        case 'replete':
+          // 實：寬大飽滿
+          y = 0.96 * gauss(t, 0.16, 0.062) + 0.44 * gauss(t, 0.34, 0.072);
+          break;
+        case 'firm':
+          // 牢：波峰寬而平坦（高原狀），第二峰幾乎與第一峰連成一片
+          y = 0.80 * gauss(t, 0.16, 0.075) + 0.72 * gauss(t, 0.31, 0.075) + 0.32 * gauss(t, 0.45, 0.070);
+          break;
+        case 'long':
+          // 長：波峰後平台期拉長
+          y = 0.90 * gauss(t, 0.15, 0.055) + 0.68 * gauss(t, 0.30, 0.075) + 0.38 * gauss(t, 0.48, 0.085);
+          break;
+        case 'short':
+          y = 0.72 * gauss(t, 0.14, 0.032);
+          break;
+        case 'stirred':
+          y = 0.92 * gauss(t, 0.15, 0.035) + 0.25 * gauss(t, 0.25, 0.025);
+          break;
+        case 'scattered':
+          y = 0.48 * gauss(t, 0.22, 0.09) + 0.15 * Math.sin(t * 26) * gauss(t, 0.45, 0.2);
+          break;
+        default:
+          y = 0.75 * gauss(t, 0.16, 0.05) + 0.3 * gauss(t, 0.35, 0.06);
+      }
+      return y;
+    }
+
+    function miniWaveSVG(waveType) {
+      let pts = [];
+      for (let i = 0; i <= 32; i++) {
+        const u = i / 32;
+        const x = (u * 40).toFixed(1);
+        let cycle = (u * 2) % 1;
+        if (waveType === 'knotted' && u > 0.45 && u < 0.75) cycle = 0.95;
+        if (waveType === 'intermittent' && u > 0.5 && u < 0.8) cycle = 0.95;
+        if (waveType === 'abrupt' && u > 0.35 && u < 0.55) cycle = 0.95;
+        const y = (16 - samplePulseWave(waveType, cycle) * 12).toFixed(1);
+        pts.push(`${i === 0 ? 'M' : 'L'}${x},${y}`);
+      }
+      return `<svg width="38" height="20" viewBox="0 0 40 20" class="shrink-0"><path d="${pts.join(' ')}" fill="none" stroke="#7A4E2B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    }
+
+    function getPulse(id) {
+      return PULSES.find(p => p.id === id) || PULSES[0];
+    }
+
+    // ===================== RENDER SIDEBAR =====================
+    function stripTone(str) {
+      return str.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    }
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    }
+
+    function renderPulseGrid() {
+      const cat = document.getElementById('categoryFilter').value;
+      const rawQ = document.getElementById('pulseSearch').value.trim();
+      const q = stripTone(rawQ);
+      const grid = document.getElementById('pulseGrid');
+
+      const filtered = PULSES.filter(p => {
+        const matchCat = cat === 'all' || p.cat === cat;
+        const matchQ = !q || p.name.toLowerCase().includes(q) || stripTone(p.pinyin).includes(q) || p.short.includes(q) || p.clinical.includes(q);
+        return matchCat && matchQ;
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-2 text-center py-8 text-xs text-inkSoft">${escapeHTML(I18N.t('找不到符合「{q}」的脈象', { q: rawQ }))}</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => {
+        const active = p.id === state.selectedPulseId;
+        const favDot = state.favorites.includes(p.id) ? `<span class="w-1.5 h-1.5 rounded-full bg-gold shrink-0"></span>` : '';
+        return `
+          <button data-pid="${p.id}" class="pulse-item flex items-center justify-between gap-1 px-2 py-2 rounded-xl border text-left transition ${active ? 'pulse-card-active' : 'bg-[#F7EEDD] border-borderWarm/80 hover:border-sage/40 hover:bg-sageSoft/40 text-ink'}">
+            ${miniWaveSVG(p.wave)}
+            <span class="text-xs font-medium flex items-center gap-1 truncate">${favDot}${p.name}</span>
+          </button>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.pulse-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedPulseId = btn.dataset.pid;
+          renderAll();
+        });
+      });
+    }
+
+    // ===================== RENDER HANDS & POSITION =====================
+    function renderPosition() {
+      const pos = POSITIONS[state.selectedPos];
+      document.getElementById('wavePosName').textContent = pos.displayName;
+      document.getElementById('wavePosSub').textContent = `${pos.jiao} · ${pos.zang}`;
+      document.getElementById('orgPosTitle').textContent = pos.displayName;
+      document.getElementById('orgJiao').textContent = pos.jiao;
+      document.getElementById('orgZang').textContent = pos.zang;
+      document.getElementById('orgFingerDesc').textContent = pos.finger;
+
+      // Update torso Jiao highlights
+      ['upper', 'middle', 'lower'].forEach(k => {
+        const rect = document.getElementById(`jiao-${k}`);
+        if (k === pos.jiaoKey) {
+          rect.setAttribute('fill', '#C04A3A');
+          rect.setAttribute('opacity', '0.88');
+        } else {
+          rect.setAttribute('fill', '#B99D70');
+          rect.setAttribute('opacity', '0.45');
+        }
+      });
+
+      // Highlight clicked point on wrists
+      document.querySelectorAll('.pulse-point').forEach(el => {
+        const active = el.dataset.pos === state.selectedPos;
+        const ring = el.querySelector('.active-ring');
+        const dot = el.querySelector('.point-dot');
+        const badge = el.querySelector('.point-badge');
+        const label = el.querySelector('.point-label');
+        if (active) {
+          ring.classList.remove('hidden');
+          dot.setAttribute('fill', '#C04A3A');
+          badge.setAttribute('fill', '#C04A3A');
+          badge.setAttribute('stroke', '#C04A3A');
+          label.setAttribute('fill', '#FFF9EC');
+        } else {
+          ring.classList.add('hidden');
+          dot.setAttribute('fill', '#4F6B34');
+          badge.setAttribute('fill', '#FFF9EC');
+          badge.setAttribute('stroke', '#C7AC80');
+          label.setAttribute('fill', '#3A2A1C');
+        }
+      });
+    }
+
+    // ===================== RENDER RIGHT DETAIL CARD =====================
+    function renderDetailCard() {
+      const p = getPulse(state.selectedPulseId);
+      document.getElementById('detailName').textContent = p.name;
+      document.getElementById('detailPinyin').textContent = p.pinyin;
+      document.getElementById('detailCat').textContent = I18N.cat(p.cat);
+      document.getElementById('detailRhythm').textContent = p.rhythm;
+      document.getElementById('detailShort').textContent = p.short;
+      document.getElementById('detailClinical').textContent = p.clinical;
+      document.getElementById('detailVerseLabel').textContent = I18N.t(p.id === 'ji' ? '口訣（後世補充，出處待考）：' : '古籍口訣：');
+      document.getElementById('detailVerse').textContent = p.verse;
+      document.getElementById('bpmDisplay').textContent = I18N.t('約 {n} 次/分', { n: p.bpm });
+      document.getElementById('wavePulseSelect').value = p.id;
+
+      // Favorite state
+      const isFav = state.favorites.includes(p.id);
+      const favBtn = document.getElementById('favToggleBtn');
+      const favIcon = document.getElementById('favIcon');
+      document.getElementById('favLabel').textContent = I18N.t(isFav ? '已收藏' : '收藏');
+      favIcon.setAttribute('fill', isFav ? '#B8893D' : 'none');
+      favIcon.setAttribute('stroke', isFav ? '#B8893D' : 'currentColor');
+      favBtn.classList.toggle('border-gold', isFav);
+      favBtn.classList.toggle('text-gold', isFav);
+      document.getElementById('favCount').textContent = state.favorites.length;
+
+      renderDepthSimulation(p);
+    }
+
+    function renderDepthSimulation(p) {
+      const d = p.depth[state.depth];
+      const depthLabel = I18N.t(state.depth === 'light' ? '輕取' : state.depth === 'mid' ? '中取' : '沉取');
+      document.getElementById('depthFeelBadge').textContent = `${depthLabel}${I18N.sep()}${d.feel}`;
+      document.getElementById('depthDesc').textContent = d.desc;
+
+      document.querySelectorAll('.depth-btn').forEach(btn => {
+        const active = btn.dataset.depth === state.depth;
+        btn.classList.toggle('depth-btn-active', active);
+        btn.classList.toggle('bg-white', !active);
+        btn.classList.toggle('text-inkSoft', !active);
+      });
+
+      // Move base finger depth position smoothly
+      const yOffset = state.depth === 'light' ? 0 : state.depth === 'mid' ? 10 : 19;
+      const fb = document.getElementById('simFingersBase');
+      if (fb) fb.setAttribute('transform', `translate(0, ${yOffset})`);
+    }
+
+    function renderSixWaveGrid() {
+      const wrap = document.getElementById('sixWaveGrid');
+      const p = getPulse(state.selectedPulseId);
+      wrap.innerHTML = Object.entries(POSITIONS).map(([key, info]) => {
+        const isSel = key === state.selectedPos;
+        return `
+          <div class="p-2 rounded-lg border ${isSel ? 'border-vermilion bg-vermilionSoft/40' : 'border-borderWarm bg-white'}">
+            <div class="flex items-center justify-between text-[11px] mb-1">
+              <span class="font-bold ${isSel ? 'text-vermilion' : 'text-ink'}">${info.displayName}</span>
+              <span class="text-inkSoft">${info.zang.split(/[ ·・／]/)[0]}</span>
+            </div>
+            ${miniWaveSVG(p.wave).replace('width="38"', 'class="w-full h-6"').replace('stroke="#7A4E2B"', `stroke="${isSel ? '#C04A3A' : '#7A4E2B'}"`)}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      renderPulseGrid();
+      renderPosition();
+      renderDetailCard();
+      if (state.showSix) renderSixWaveGrid();
+    }
+
+    // ===================== LIVE WAVEFORM ANIMATION =====================
+    const mainCanvas = document.getElementById('pulseCanvas');
+    const mainCtx = mainCanvas.getContext('2d');
+    const cmpCanvas = document.getElementById('compareCanvas');
+    const cmpCtx = cmpCanvas.getContext('2d');
+    const quizCanvas = document.getElementById('quizCanvas');
+    const quizCtx = quizCanvas.getContext('2d');
+
+    function resizeCanvas(canvas) {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return null;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { w: rect.width, h: rect.height };
+    }
+
+    function hashBeat(n, seed) {
+      let x = Math.imul((n | 0), 374761393) + Math.imul((seed | 0), 668265263);
+      x = Math.imul(x ^ (x >>> 13), 1274126177);
+      return ((x ^ (x >>> 16)) >>> 0) / 4294967296;
+    }
+
+    function isSkippedBeat(wave, beatIndex) {
+      const idx = Math.floor(beatIndex);
+      if (wave === 'intermittent') {
+        return (((idx % 3) + 3) % 3) === 2;
+      }
+      if (wave === 'knotted') {
+        const hit = hashBeat(idx, 137) < 0.33;
+        return hit && !(hashBeat(idx - 1, 137) < 0.33);
+      }
+      if (wave === 'abrupt') {
+        const hit = hashBeat(idx, 911) < 0.32;
+        return hit && !(hashBeat(idx - 1, 911) < 0.32);
+      }
+      return false;
+    }
+
+    function drawWave(ctx, w, h, pulse, phaseOffset, color, lineWidth = 2.2) {
+      const midY = h * 0.72;
+      const amp = h * 0.52;
+      const cycles = Math.max(2.2, pulse.bpm / 24);
+      ctx.beginPath();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lineWidth;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+
+      for (let x = 0; x <= w; x += 2) {
+        const u = x / w;
+        const total = u * cycles + phaseOffset;
+        const beatIndex = Math.floor(total);
+        const cycleT = ((total % 1) + 1) % 1;
+
+        let val = samplePulseWave(pulse.wave, cycleT);
+        if (isSkippedBeat(pulse.wave, beatIndex)) val = pulse.wave === 'intermittent' ? 0 : val * 0.05;
+
+        const y = midY - val * amp;
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+
+    function drawGrid(ctx, w, h) {
+      ctx.clearRect(0, 0, w, h);
+      ctx.strokeStyle = '#EADBBF';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < w; x += 24) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      }
+      for (let y = 0; y < h; y += 24) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+    }
+
+    let quizTargetId = 'hua';
+    let lastTime = 0;
+    function animate(ts) {
+      const dt = lastTime ? (ts - lastTime) / 1000 : 0.016;
+      lastTime = ts;
+      if (state.isPlaying) {
+        state.phase -= dt * 0.65 * state.speed;
+      }
+
+      // Main dual-view canvas
+      const mSize = resizeCanvas(mainCanvas);
+      if (mSize) {
+        drawGrid(mainCtx, mSize.w, mSize.h);
+        const p = getPulse(state.selectedPulseId);
+        // Baseline
+        mainCtx.strokeStyle = '#CDB48B';
+        mainCtx.beginPath(); mainCtx.moveTo(0, mSize.h * 0.72); mainCtx.lineTo(mSize.w, mSize.h * 0.72); mainCtx.stroke();
+        drawWave(mainCtx, mSize.w, mSize.h, p, state.phase, '#7A4E2B', 2.4);
+      }
+
+      // Compare canvas
+      if (!document.getElementById('view-compare').classList.contains('hidden')) {
+        const cSize = resizeCanvas(cmpCanvas);
+        if (cSize) {
+          drawGrid(cmpCtx, cSize.w, cSize.h);
+          drawWave(cmpCtx, cSize.w, cSize.h, getPulse(state.cmpA), state.phase, '#7A4E2B', 2.5);
+          drawWave(cmpCtx, cSize.w, cSize.h, getPulse(state.cmpB), state.phase, '#C04A3A', 2.2);
+        }
+      }
+
+      // Update hand radial artery blood flow & 3-finger live pulsing
+      const activePulse = getPulse(state.selectedPulseId);
+      updateArteryFlow(activePulse);
+      updateFingerPulseSim(activePulse);
+
+      // Quiz canvas
+      if (!document.getElementById('view-quiz').classList.contains('hidden')) {
+        const qSize = resizeCanvas(quizCanvas);
+        if (qSize) {
+          drawGrid(quizCtx, qSize.w, qSize.h);
+          drawWave(quizCtx, qSize.w, qSize.h, getPulse(quizTargetId), state.phase, '#7A4E2B', 2.5);
+        }
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    // Helper: compute pulse amplitude at normalized time position with rhythm irregularities
+    function getBeatSample(pulse, totalPos) {
+      const beatIndex = Math.floor(totalPos);
+      const cycleT = ((totalPos % 1) + 1) % 1;
+      let val = samplePulseWave(pulse.wave, cycleT);
+      if (isSkippedBeat(pulse.wave, beatIndex)) val = pulse.wave === 'intermittent' ? 0 : val * 0.05;
+      return Math.max(0, val);
+    }
+
+    // Animate blood-flow surges moving up both radial arteries (forearm -> wrist -> palm)
+    function updateArteryFlow(pulse) {
+      const freq = Math.max(0.55, pulse.bpm / 60);
+      const animDur = (1.6 / Math.max(0.4, freq * state.speed)).toFixed(2) + 's';
+      ['arteryStreamR', 'arteryStreamL'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.style.animationDuration = animDur;
+          el.style.animationPlayState = state.isPlaying ? 'running' : 'paused';
+        }
+      });
+
+      const cycleBase = (-state.phase * freq);
+      ['R', 'L'].forEach(side => {
+        const pathEl = document.getElementById(`arteryPath${side}`);
+        const group = document.getElementById(`bloodBoluses${side}`);
+        if (!pathEl || !group) return;
+        const len = pathEl.getTotalLength();
+        const dots = group.children;
+        for (let i = 0; i < dots.length; i++) {
+          // Each dot travels from forearm (0) toward palm (1)
+          const raw = (cycleBase + i * 0.25) % 1;
+          const t = (raw + 1) % 1;
+          const beatIdx = Math.floor(cycleBase + i * 0.25);
+          const skipped = isSkippedBeat(pulse.wave, beatIdx);
+
+          const pt = pathEl.getPointAtLength(t * len);
+          dots[i].setAttribute('cx', pt.x.toFixed(1));
+          dots[i].setAttribute('cy', pt.y.toFixed(1));
+          const fade = Math.sin(t * Math.PI);
+          const intensity = skipped ? 0.08 : (0.3 + 0.65 * fade);
+          const radius = skipped ? 2.2 : (2.6 + 2.6 * fade);
+          dots[i].setAttribute('r', radius.toFixed(1));
+          dots[i].setAttribute('opacity', intensity.toFixed(2));
+        }
+      });
+    }
+
+    // Animate 3-Finger cross-section vessel undulation & finger bounce reactive to pulse + depth
+    function updateFingerPulseSim(pulse) {
+      const outerPath = document.getElementById('simVesselOuterPath');
+      if (!outerPath) return;
+
+      const dInfo = pulse.depth[state.depth];
+      const strength = Math.max(0.12, (dInfo.val || 50) / 100);
+      const isHollow = !!dInfo.hollow;
+      const baseVesselTop = state.depth === 'light' ? 66 : state.depth === 'mid' ? 72 : 79;
+      const baseVesselThick = state.depth === 'light' ? 19 : state.depth === 'mid' ? 14 : 10;
+      const freq = Math.max(0.55, pulse.bpm / 60);
+      const tNow = -state.phase * freq;
+
+      // Special localized emphasis for 動脈 (centered at Guan) & 短脈 (shortened ends)
+      const getPosWeight = (x) => {
+        const u = (x - 18) / 224;
+        if (pulse.wave === 'stirred') return 0.25 + 0.95 * Math.exp(-Math.pow(u - 0.5, 2) / 0.035);
+        if (pulse.wave === 'short') return Math.exp(-Math.pow(u - 0.5, 2) / 0.09);
+        return 1.0;
+      };
+
+      // Blood flows right-to-left (尺 x=191 -> 關 x=130 -> 寸 x=69)
+      let topPts = [], botPts = [], hiPts = [], holTopPts = [], holBotPts = [];
+      for (let i = 0; i <= 36; i++) {
+        const u = i / 36;
+        const x = 18 + u * 224;
+        const delay = u * 0.26; // wave travels from right (u=1) to left (u=0)
+        const wSample = getBeatSample(pulse, tNow + delay);
+        const bulge = wSample * strength * getPosWeight(x) * 10.5;
+
+        const yTop = baseVesselTop - bulge;
+        const yBot = baseVesselTop + baseVesselThick + bulge * 0.18;
+        topPts.push(`${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${yTop.toFixed(1)}`);
+        botPts.unshift(`L${x.toFixed(1)},${yBot.toFixed(1)}`);
+        hiPts.push(`${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${(yTop + 2.2).toFixed(1)}`);
+
+        if (isHollow) {
+          const mid = (yTop + yBot) / 2;
+          const hGap = Math.max(1.2, (yBot - yTop) * 0.28);
+          holTopPts.push(`${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${(mid - hGap).toFixed(1)}`);
+          holBotPts.unshift(`L${x.toFixed(1)},${(mid + hGap).toFixed(1)}`);
+        }
+      }
+
+      outerPath.setAttribute('d', topPts.join(' ') + ' ' + botPts.join(' ') + ' Z');
+      const innerPath = document.getElementById('simVesselInnerPath');
+      if (innerPath) {
+        // slightly inset inner lumen
+        innerPath.setAttribute('d', topPts.join(' ') + ' ' + botPts.join(' ') + ' Z');
+        innerPath.setAttribute('opacity', isHollow ? '0.65' : '0.88');
+      }
+      const hiEl = document.getElementById('simVesselHighlight');
+      if (hiEl) hiEl.setAttribute('d', hiPts.join(' '));
+
+      const holEl = document.getElementById('simVesselHollowPath');
+      if (holEl) {
+        if (isHollow) {
+          holEl.setAttribute('d', holTopPts.join(' ') + ' ' + holBotPts.join(' ') + ' Z');
+          holEl.setAttribute('opacity', '0.85');
+        } else {
+          holEl.setAttribute('opacity', '0');
+        }
+      }
+
+      // Update flowing dots inside cross-section vessel (moving right -> left)
+      const flowDots = document.getElementById('simFlowDots');
+      if (flowDots) {
+        const dots = flowDots.children;
+        for (let i = 0; i < dots.length; i++) {
+          const p = ((tNow * 0.8 + i * 0.33) % 1 + 1) % 1;
+          const x = 236 - p * 212;
+          const y = baseVesselTop + baseVesselThick * 0.5;
+          dots[i].setAttribute('cx', x.toFixed(1));
+          dots[i].setAttribute('cy', y.toFixed(1));
+        }
+      }
+
+      // Bounce each fingertip (尺 -> 關 -> 寸) independently with wave propagation
+      const fingers = [
+        { id: 'simFingerChi', ring: 'ringChi', x: 191, u: (191 - 18) / 224 },
+        { id: 'simFingerGuan', ring: 'ringGuan', x: 130, u: (130 - 18) / 224 },
+        { id: 'simFingerCun', ring: 'ringCun', x: 69, u: (69 - 18) / 224 }
+      ];
+      let peakNow = 0;
+      fingers.forEach(f => {
+        const sVal = getBeatSample(pulse, tNow + f.u * 0.26) * strength * getPosWeight(f.x);
+        if (sVal > peakNow) peakNow = sVal;
+        const lift = -sVal * (pulse.wave === 'wiry' || pulse.wave === 'tight' ? 7.5 : 6.0);
+        const fEl = document.getElementById(f.id);
+        if (fEl) fEl.setAttribute('transform', `translate(0, ${lift.toFixed(2)})`);
+        const rEl = document.getElementById(f.ring);
+        if (rEl) rEl.setAttribute('opacity', Math.min(0.9, sVal * 1.1).toFixed(2));
+      });
+
+      // Live beat indicator dot in header
+      const beatDot = document.getElementById('simBeatDot');
+      if (beatDot) {
+        const sc = 0.85 + Math.min(0.65, peakNow * 0.8);
+        beatDot.style.transform = `scale(${sc.toFixed(2)})`;
+        beatDot.style.opacity = (0.45 + Math.min(0.55, peakNow * 0.7)).toFixed(2);
+      }
+
+      // Subtle skin surface ripple matching middle (Guan) pulse
+      const skinSurf = document.getElementById('simSkinSurface');
+      if (skinSurf) {
+        const gLift = getBeatSample(pulse, tNow + 0.13) * strength * 3.5;
+        skinSurf.setAttribute('d', `M0,56 Q130,${(56 - gLift).toFixed(1)} 260,56`);
+      }
+    }
+
+    // ===================== COMPARE VIEW =====================
+    function renderCompareCards() {
+      const a = getPulse(state.cmpA);
+      const b = getPulse(state.cmpB);
+      document.getElementById('cmpLegendA').textContent = a.name;
+      document.getElementById('cmpLegendB').textContent = b.name;
+      document.getElementById('compareCards').innerHTML = [
+        { p: a, color: 'sage' },
+        { p: b, color: 'vermilion' }
+      ].map(({ p, color }) => `
+        <div class="p-4 rounded-xl bg-[#F7EEDD] border border-${color}/30">
+          <div class="flex items-center justify-between">
+            <h3 class="font-tcm text-xl font-bold text-${color}">${p.name}</h3>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-white border border-borderWarm text-inkSoft">${I18N.cat(p.cat)} · ${I18N.t('{n} 次/分', { n: p.bpm })}</span>
+          </div>
+          <p class="text-xs text-inkSoft mt-0.5">${p.pinyin}</p>
+          <p class="text-sm text-ink font-medium mt-2">${p.short}</p>
+          <p class="text-xs text-inkSoft mt-2 leading-relaxed">${p.clinical}</p>
+        </div>
+      `).join('');
+    }
+
+    // ===================== ORGAN TABLE =====================
+    function renderOrganTable() {
+      document.getElementById('organTableBody').innerHTML = Object.entries(POSITIONS).map(([key, info]) => `
+        <tr class="hover:bg-[#F7EEDD] cursor-pointer transition" data-jump="${key}">
+          <td class="p-3 font-bold text-sage">${info.displayName}</td>
+          <td class="p-3">${info.jiao}</td>
+          <td class="p-3 font-medium text-ink">${info.zang}</td>
+          <td class="p-3 text-inkSoft">${info.finger.split(/[：:]/)[0]}</td>
+          <td class="p-3 text-inkSoft">${info.assoc}</td>
+        </tr>
+      `).join('');
+
+      document.querySelectorAll('#organTableBody tr').forEach(tr => {
+        tr.addEventListener('click', () => {
+          state.selectedPos = tr.dataset.jump;
+          switchTab('dual');
+          renderPosition();
+        });
+      });
+    }
+
+    // ===================== QUIZ LOGIC =====================
+    let quizScore = 0, quizTotal = 0;
+    function loadNextQuiz() {
+      const target = PULSES[Math.floor(Math.random() * PULSES.length)];
+      quizTargetId = target.id;
+      const distractors = PULSES.filter(p => p.id !== target.id).sort(() => 0.5 - Math.random()).slice(0, 3);
+      const options = [target, ...distractors].sort(() => 0.5 - Math.random());
+
+      const maskKeys = I18N.maskKeys(getPulseZh(target.id).name, target.name, target.pinyin);
+      const maskHint = (txt) => I18N.mask(txt, maskKeys);
+      document.getElementById('quizHint').innerHTML = `<span class="font-semibold text-sage">${I18N.t('指感線索：')}</span>${maskHint(target.short)}${I18N.t('（約 {n} 次/分，{r}）', { n: target.bpm, r: maskHint(target.rhythm) })}`;
+      document.getElementById('quizFeedback').classList.add('hidden');
+      document.getElementById('quizNextBtn').classList.add('hidden');
+
+      const optWrap = document.getElementById('quizOptions');
+      optWrap.innerHTML = options.map(o => `
+        <button data-qid="${o.id}" class="quiz-opt py-3 px-4 rounded-xl border border-borderWarm bg-white hover:border-sage hover:bg-sageSoft/40 text-sm font-tcm font-bold text-ink transition">${o.name}</button>
+      `).join('');
+
+      optWrap.querySelectorAll('.quiz-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          quizTotal++;
+          const ok = btn.dataset.qid === target.id;
+          if (ok) quizScore++;
+          document.getElementById('quizScore').textContent = quizScore;
+          document.getElementById('quizTotal').textContent = quizTotal;
+
+          optWrap.querySelectorAll('button').forEach(b => {
+            b.disabled = true;
+            if (b.dataset.qid === target.id) b.classList.add('bg-sageSoft', 'border-sage', 'text-sage');
+            else if (b === btn) b.classList.add('bg-vermilionSoft', 'border-vermilion', 'text-vermilion');
+          });
+
+          const fb = document.getElementById('quizFeedback');
+          fb.className = `mt-4 p-3 rounded-xl text-xs leading-relaxed ${ok ? 'bg-sageSoft text-sage' : 'bg-vermilionSoft text-vermilion'}`;
+          fb.innerHTML = `<strong>${ok ? I18N.t('答對了！') : I18N.t('正確答案是：{name}', { name: target.name })}</strong> — ${target.clinical}`;
+          fb.classList.remove('hidden');
+          document.getElementById('quizNextBtn').classList.remove('hidden');
+        });
+      });
+    }
+
+    // ===================== FAVORITES DRAWER =====================
+    function renderFavDrawer() {
+      const list = document.getElementById('favList');
+      if (!state.favorites.length) {
+        list.innerHTML = `<div class="text-center py-12 text-xs text-inkSoft">${I18N.t('尚未收藏任何脈象。')}<br/>${I18N.t('點擊右側脈象卡片的「收藏」即可加入。')}</div>`;
+        return;
+      }
+      list.innerHTML = state.favorites.map(id => {
+        const p = getPulse(id);
+        return `
+          <div class="p-3 rounded-xl border border-borderWarm bg-[#F7EEDD] flex items-center justify-between gap-2">
+            <div class="cursor-pointer flex-1" data-open="${p.id}">
+              <div class="font-tcm font-bold text-ink">${p.name} <span class="text-[11px] font-sans font-normal text-inkSoft">${I18N.cat(p.cat)}</span></div>
+              <div class="text-xs text-inkSoft truncate">${p.short}</div>
+            </div>
+            <button data-rm="${p.id}" class="text-xs text-vermilion hover:underline px-2 py-1">${I18N.t('移除')}</button>
+          </div>
+        `;
+      }).join('');
+
+      list.querySelectorAll('[data-open]').forEach(el => {
+        el.addEventListener('click', () => {
+          state.selectedPulseId = el.dataset.open;
+          document.getElementById('favModal').classList.add('hidden');
+          switchTab('dual');
+          renderAll();
+        });
+      });
+      list.querySelectorAll('[data-rm]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.favorites = state.favorites.filter(x => x !== btn.dataset.rm);
+          saveFavs();
+          renderFavDrawer();
+          renderAll();
+        });
+      });
+    }
+
+    // ===================== TAB SWITCHING =====================
+    function switchTab(tab) {
+      ['dual', 'compare', 'cun', 'organs', 'quiz'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.classList.toggle('active-nav', btn.dataset.tab === tab);
+      });
+      document.querySelectorAll('.mobile-nav-tab').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.classList.toggle('tab-pill-active', active);
+        btn.classList.toggle('bg-white', !active);
+        btn.classList.toggle('text-inkSoft', !active);
+      });
+      if (tab === 'compare') renderCompareCards();
+    }
+
+    // ===================== EVENT LISTENERS =====================
+    function populateSelects() {
+      const opts = PULSES.map(p => `<option value="${p.id}">${p.name} (${I18N.cat(p.cat)})</option>`).join('');
+      document.getElementById('wavePulseSelect').innerHTML = opts;
+      document.getElementById('cmpSelectA').innerHTML = opts;
+      document.getElementById('cmpSelectB').innerHTML = opts;
+      document.getElementById('cmpSelectA').value = state.cmpA;
+      document.getElementById('cmpSelectB').value = state.cmpB;
+    }
+
+    document.querySelectorAll('.nav-tab, .mobile-nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        switchTab(btn.dataset.tab);
+        document.getElementById('mobileNav').classList.add('hidden');
+      });
+    });
+    document.getElementById('brandHomeBtn').addEventListener('click', () => switchTab('dual'));
+    document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+      document.getElementById('mobileNav').classList.toggle('hidden');
+    });
+
+    document.getElementById('categoryFilter').addEventListener('change', renderPulseGrid);
+    document.getElementById('pulseSearch').addEventListener('input', renderPulseGrid);
+
+    document.querySelectorAll('.pulse-point').forEach(el => {
+      el.addEventListener('click', () => {
+        state.selectedPos = el.dataset.pos;
+        renderPosition();
+        if (state.showSix) renderSixWaveGrid();
+      });
+    });
+
+    document.getElementById('wavePulseSelect').addEventListener('change', e => {
+      state.selectedPulseId = e.target.value;
+      renderAll();
+    });
+
+    document.querySelectorAll('.depth-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.depth = btn.dataset.depth;
+        renderDepthSimulation(getPulse(state.selectedPulseId));
+      });
+    });
+
+    document.getElementById('playPauseBtn').addEventListener('click', () => {
+      state.isPlaying = !state.isPlaying;
+      document.getElementById('playPauseIcon').innerHTML = state.isPlaying
+        ? '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>'
+        : '<polygon points="6,4 20,12 6,20"/>';
+    });
+
+    document.querySelectorAll('.speed-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.speed = parseFloat(btn.dataset.speed);
+        document.querySelectorAll('.speed-btn').forEach(b => {
+          const active = b === btn;
+          b.classList.toggle('bg-sage', active);
+          b.classList.toggle('text-white', active);
+          b.classList.toggle('font-medium', active);
+          b.classList.toggle('text-inkSoft', !active);
+        });
+      });
+    });
+
+    document.querySelectorAll('.hand-view-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.handView = btn.dataset.handview;
+        document.querySelectorAll('.hand-view-btn').forEach(b => {
+          const active = b === btn;
+          b.classList.toggle('tab-pill-active', active);
+          b.classList.toggle('text-inkSoft', !active);
+        });
+        document.getElementById('wrist-right-container').classList.toggle('hidden', state.handView === 'left');
+        document.getElementById('wrist-left-container').classList.toggle('hidden', state.handView === 'right');
+      });
+    });
+
+    function updateZoom(delta) {
+      state.zoom = Math.min(1.4, Math.max(0.7, Math.round((state.zoom + delta) * 10) / 10));
+      document.getElementById('zoomLabel').textContent = `${Math.round(state.zoom * 100)}%`;
+      document.getElementById('handsZoomWrapper').style.transform = `scale(${state.zoom})`;
+    }
+    document.getElementById('zoomInBtn').addEventListener('click', () => updateZoom(0.1));
+    document.getElementById('zoomOutBtn').addEventListener('click', () => updateZoom(-0.1));
+
+    document.getElementById('toggleSixBtn').addEventListener('click', () => {
+      state.showSix = !state.showSix;
+      document.getElementById('singleWaveWrap').classList.toggle('hidden', state.showSix);
+      document.getElementById('sixWaveGrid').classList.toggle('hidden', !state.showSix);
+      document.getElementById('sixWaveGrid').classList.toggle('grid', state.showSix);
+      document.getElementById('sixWaveNote').classList.toggle('hidden', !state.showSix);
+      document.getElementById('toggleSixBtn').classList.toggle('bg-sageSoft', state.showSix);
+      if (state.showSix) renderSixWaveGrid();
+    });
+
+    document.getElementById('favToggleBtn').addEventListener('click', () => {
+      const id = state.selectedPulseId;
+      if (state.favorites.includes(id)) {
+        state.favorites = state.favorites.filter(x => x !== id);
+        showToast(I18N.t('已從收藏移除'));
+      } else {
+        state.favorites.push(id);
+        showToast(I18N.t('已收藏「{name}」', { name: getPulse(id).name }));
+      }
+      saveFavs();
+      renderAll();
+    });
+
+    document.getElementById('openFavBtn').addEventListener('click', () => {
+      renderFavDrawer();
+      document.getElementById('favModal').classList.remove('hidden');
+    });
+    document.getElementById('closeFavBtn').addEventListener('click', () => {
+      document.getElementById('favModal').classList.add('hidden');
+    });
+    document.getElementById('favModal').addEventListener('click', e => {
+      if (e.target.id === 'favModal') e.target.classList.add('hidden');
+    });
+
+    document.getElementById('cmpSelectA').addEventListener('change', e => { state.cmpA = e.target.value; renderCompareCards(); });
+    document.getElementById('cmpSelectB').addEventListener('change', e => { state.cmpB = e.target.value; renderCompareCards(); });
+    document.getElementById('quizNextBtn').addEventListener('click', loadNextQuiz);
+
+    // ===================== LANGUAGE =====================
+    const PULSES_ZH = JSON.parse(JSON.stringify(PULSES));
+    const POSITIONS_ZH = JSON.parse(JSON.stringify(POSITIONS));
+    function getPulseZh(id) { return PULSES_ZH.find(p => p.id === id); }
+    function applyLanguage() {
+      I18N.localizeData(PULSES, PULSES_ZH, POSITIONS, POSITIONS_ZH);
+      I18N.applyStatic();
+      populateSelects();
+      renderAll();
+      renderOrganTable();
+      renderCompareCards();
+      loadNextQuiz();
+    }
+
+    // ===================== INIT =====================
+    I18N.init(applyLanguage);
+    requestAnimationFrame(animate);
+  </script>
+  <script>
+    (function () {
+      if (location.protocol === 'file:') {
+        console.info('[PWA] 以 file:// 開啟，離線與安裝功能需透過 HTTPS 或 localhost 提供。');
+        return;
+      }
+      if (!('serviceWorker' in navigator)) return;
+
+      const notifyUpdate = () => {
+        if (typeof showToast === 'function') {
+          showToast(window.I18N ? I18N.t('已有新版本，重新整理後生效') : '已有新版本，重新整理後生效');
+        }
+      };
+
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then((registration) => {
+            if (registration.waiting && navigator.serviceWorker.controller) {
+              notifyUpdate();
+            }
+            registration.addEventListener('updatefound', () => {
+              const newWorker = registration.installing;
+              if (!newWorker) return;
+              newWorker.addEventListener('statechange', () => {
+                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                  notifyUpdate();
+                }
+              });
+            });
+          })
+          .catch((err) => {
+            console.warn('[PWA] Service Worker 註冊失敗：', err);
+          });
+      });
+    })();
+  </script>
+</body>
+</html>

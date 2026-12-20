@@ -1,0 +1,13 @@
+{
+  "name": "ai-tcm-pulse-pwa",
+  "version": "2.0.0",
+  "private": true,
+  "description": "AI的習醫時代-脈象 — 中醫二十八脈互動學習 PWA（繁/简/EN/日）",
+  "license": "MIT",
+  "scripts": {
+    "build": "npx tailwindcss -i ./src/input.css -o ./tailwind-local.css --minify"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.17"
+  }
+}
